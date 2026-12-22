@@ -61,6 +61,9 @@ def play(page, url):
     assert character()["hair"]["color"] == "brown"
     before = portrait("ana", "brown")
 
+    go("Detalhe")
+    assert portrait("ana", "brown") != before
+    assert page.locator(".stage").get_attribute("data-camera") == "portrait"
     go("Quarto", "Salão", "Loiro")
     assert character()["hair"]["color"] == "blonde"
     assert page.evaluate("SugarCube.Engine.backward()")

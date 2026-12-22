@@ -2,6 +2,14 @@
 
 Uma história em português para Twine e SugarCube 2. Ana ou Léo assumem o plantão na estação onde o pai desapareceu. Antes do turno, o que acontece no salão, em casa, no café e na academia muda as cenas seguintes. A cabine preserva as três saídas da primeira versão.
 
+## Personagens no jogo
+
+Estas capturas do Chromium mostram a cena **Olhar no espelho → Observar de perto** com movimento reduzido.
+
+| Ana | Léo |
+| --- | --- |
+| ![Ana no espelho](docs/ana.png) | ![Léo no espelho](docs/leo.png) |
+
 ## Jogar
 
 Baixe o arquivo **Switch.html** pelo botão de download do GitHub e abra-o em um navegador atual com WebGL 2 e WebP. O HTML inclui código, fontes, modelos e cenários. Se o navegador bloquear recursos ou salvamentos de arquivos locais, use `python -m http.server 8000 --bind 127.0.0.1` na pasta do jogo e abra [Switch](http://127.0.0.1:8000/Switch.html).
@@ -12,7 +20,7 @@ Baixe o arquivo **Switch.html** pelo botão de download do GitHub e abra-o em um
 4. Abra **Partidas** para salvar, carregar ou exportar o progresso. Os seis espaços são locais ao navegador e ao endereço do jogo. Para mover a partida entre dispositivos, exporte e depois importe o arquivo.
 5. Assuma o plantão. Ouvir a gravação libera uma opção na alavanca.
 
-O jogo respeita a preferência de movimento reduzido do sistema. Se o navegador não conseguir iniciar o 3D, a história continua com o cenário e uma descrição textual. A aparência é renderizada localmente em 3D sobre cenários estáticos. O resultado é um protótipo visual com modelos de jogo e animações procedurais. Não há chamadas a serviços de geração de imagem durante o jogo.
+O jogo respeita a preferência de movimento reduzido do sistema. Se o navegador não conseguir iniciar o 3D, a história continua com o cenário e uma descrição textual. A aparência é renderizada localmente em 3D sobre cenários estáticos. O jogo aplica detalhes de pele e cabelo aos modelos animados pelo esqueleto. O realismo varia com a pose, a iluminação e o dispositivo. Não há chamadas a serviços de geração de imagem durante o jogo.
 
 ## Escrever cenas
 
@@ -83,5 +91,5 @@ O teste de navegador inicia um servidor temporário local, usa o Chromium do sis
 - [src/story.js](src/story.js) registra as macros e liga o ciclo das passagens ao visual.
 - [src/stage.js](src/stage.js) aplica materiais, deformações, luzes, câmera e captura. [src/motion.js](src/motion.js) movimenta o esqueleto e o rosto.
 - [src/style.css](src/style.css) define a apresentação. A capa e o mosaico de seis cenários em `assets/` foram gerados por IA para o projeto. Cada célula do mosaico é quadrada.
-- [tools/MODELS.md](tools/MODELS.md) explica a origem CC0 dos personagens, como regenerar os GLBs e como editar as malhas no Blender. A geração usa dados MakeHuman e HumanForge. O Blender é opcional.
+- [tools/MODELS.md](tools/MODELS.md) explica a origem CC0 dos personagens, como regenerar os GLBs e como editar as malhas no Blender. A geração usa dados MakeHuman e HumanForge. O guia também cobre os materiais aplicados no navegador, os retratos gerados por IA, a calibração dos rostos e as mechas de cabelo. O Blender é opcional.
 - [licenses/](licenses/) contém os avisos do Three.js, SugarCube, DM Sans e Fraunces.

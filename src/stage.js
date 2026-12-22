@@ -1,3 +1,5 @@
+import { portrait } from './portrait.js';
+import { groom } from './hair.js';
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -11,14 +13,14 @@ const cast = { ana, leo };
 const actors = new Map();
 function actor(id) {
   if (!actors.has(id)) {
-    actors.set(id, new GLTFLoader().parseAsync(cast[id].buffer, '').then(({scene}) => {
+    actors.set(id, new GLTFLoader().parseAsync(cast[id].buffer, '').then(async ({scene}) => {
       scene.traverse(node => {
         if (!node.isMesh) return;
         node.frustumCulled = false;
-        if (node.name.startsWith('hair_')) node.material.alphaToCoverage = true;
-        if (node.name === 'iris' || node.name === 'eyes') node.material.roughness = 0.22;
         node.castShadow = node.receiveShadow = true;
       });
+      await portrait(scene,id);
+      groom(scene,id);
       return { root:scene, update:createMotion(scene) };
     }));
   }
@@ -82,20 +84,38 @@ function studio() {
   key.target.position.y = 1;
   key.castShadow = true;
   Object.assign(key.shadow.camera, {left:-1.6,right:1.6,bottom:-1.6,top:1.6,near:0.2,far:10});
-  key.shadow.normalBias = 0.006;
+  key.shadow.normalBias = 0.0025;
   key.shadow.bias = -0.0003;
   key.shadow.mapSize.set(1024,1024);
   const rim = new T.DirectionalLight(0xffc181,4.25);
   rim.position.set(-1.4,2,-1.9);
   const fill = new T.HemisphereLight(0xd6ecff,0xffd4b2,1.5);
-  const floor = new T.Mesh(new T.PlaneGeometry(10,10), new T.ShadowMaterial({opacity:0.55}));
+  const floor = new T.Mesh(new T.PlaneGeometry(10,10), new T.ShadowMaterial({opacity:0.42}));
   floor.rotation.x = -Math.PI/2;
   floor.position.y = -0.018;
   floor.receiveShadow = true;
+  // Penumbra de contato sob o corpo. O plano de sombras ainda acompanha
+  // a silhueta do esqueleto e a direção da luz.
+  const contact = new T.Mesh(new T.PlaneGeometry(1.35,1.12),
+    new T.ShaderMaterial({
+      transparent:true, depthWrite:false,
+      vertexShader:`varying vec2 ground;
+        void main() {
+          ground = uv*2.-1.;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.);
+        }`,
+      fragmentShader:`varying vec2 ground;
+        void main() {
+          float shade = 1. - smoothstep(.02,1.,length(ground));
+          gl_FragColor = vec4(.018,.009,.006,.44*shade*shade);
+        }`
+    }));
+  contact.rotation.x = -Math.PI/2;
+  contact.position.set(0,-.016,.04);
   const {chair, bed} = furniture();
   scene.add(set, key, key.target, rim, fill);
-  set.add(chair,bed,floor);
-  return {gl,scene,set,camera,key,rim,fill,chair,bed};
+  set.add(chair,bed,floor,contact);
+  return {gl,scene,set,camera,key,rim,fill,chair,bed,contact};
 }
 
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -135,10 +155,27 @@ export async function show(host, character, shot) {
 
     chair.visible = shot.pose === 'sitting' || ['sit_down','stand_up'].includes(shot.animation);
     bed.visible = shot.pose === 'lying_down' || shot.animation === 'sleep';
+    const reflected = shot.location === 'bedroom_mirror';
     const night = tile >= 4;
-    fill.intensity = night ? 0.80 : 1.08;
-    key.color.set(night ? 0xffcc97 : 0xffe6cc);
-    rim.color.set(night ? 0x88dcff : 0xffc181);
+    // Ajusta os tons e a direção da luz à janela ou luminária da imagem.
+    const [azimuth,elevation,temperature,power] = [
+      [3.35,2.5,0xfff0dd,2.6], [2.5,2.3,0xffebd7,2.7],
+      [3.8,3.5,0xfff5e3,3.1], [-3,2.5,0xffd5ad,2.25],
+      [-2.8,2.8,0xffcf9e,2.05], [2.5,3.1,0xffd3aa,2.35]
+    ][tile];
+    const side = reflected ? -azimuth : azimuth;
+    key.position.set(side,1+elevation,3.2);
+    key.color.set(temperature);
+    key.intensity = power;
+    fill.color.set(night ? 0x9ed4fe : 0xd8eaff);
+    fill.groundColor.set(night ? 0xac8878 : 0xf6dcd1);
+    fill.intensity = night ? .8 : 1.02;
+    rim.color.set(night ? 0x86d7ff : 0xffcf97);
+    rim.position.set(-Math.sign(side)*1.4,2.4,-2);
+    rim.intensity = night ? 4.4 : 3.2;
+    stage.contact.position.z = chair.visible ? .18 : .04;
+    stage.contact.scale.x = bed.visible ? 2 : 1;
+    host.dataset.camera = shot.camera;
     const mirror = shot.camera === 'mirror';
     const walking = shot.pose === 'walking' || shot.animation === 'walk';
     const entering = walking && shot.location === 'cabin';
@@ -146,7 +183,7 @@ export async function show(host, character, shot) {
     set.scale.setScalar(height/(character.id === 'ana' ? 1.60 : 1.74));
     set.rotation.y = mirror || bed.visible ? 0 : chair.visible ? -0.47 : -0.19;
     const close = shot.camera === 'portrait';
-    const focus = close ? height*0.89 : mirror ? height*0.758 : height*(chair.visible ? 0.45 : 0.49);
+    const focus = close ? height*0.888 : mirror ? height*0.773 : height*(chair.visible ? 0.45 : 0.49);
     let elapsed = 0, last = 0;
 
     function draw(time) {
@@ -175,9 +212,13 @@ export async function show(host, character, shot) {
       camera.aspect = w/h;
       const full = Math.max(2.08, height*(chair.visible ? 1.32 : 1.21));
       const span = bed.visible ? Math.max(1.7,2.6*set.scale.x/camera.aspect) :
-        Math.max(close ? 0.66 : mirror ? 1.1 : full, (close ? 0.39 : 0.78)/camera.aspect);
-      camera.position.set(0, bed.visible ? 1.6 : focus+0.15, span*2);
-      camera.lookAt(0,bed.visible ? 0.52 : focus,0);
+        Math.max(close ? 0.425 : mirror ? 0.92 : full, (close ? 0.31 : mirror ? 0.58 : 0.78)/camera.aspect);
+      camera.fov = close ? 16 : mirror ? 21 : 28;
+      const distance = span/(2*Math.tan(camera.fov*Math.PI/360));
+      const depth = close || mirror ? .115 : 0;
+      const offset = (close ? -.053 : mirror ? -.026 : 0) * set.scale.x;
+      camera.position.set(offset,bed.visible ? 1.6 : focus+(close ? .04 : .15),distance+depth);
+      camera.lookAt(offset,bed.visible ? .52 : focus,depth);
       camera.updateProjectionMatrix();
       gl.setPixelRatio(Math.min(devicePixelRatio, 2, 1440/Math.max(w,h)));
       gl.setSize(w,h,false);
@@ -214,8 +255,10 @@ export async function capture() {
   const tile = Number(canvas.dataset.tile);
   const size = image.naturalWidth/3;
   const side = Math.max(w,h)*1.015;
+  if (host.dataset.camera === 'portrait') ctx.filter = 'blur(' + Math.max(w,h)*.006 + 'px)';
   ctx.drawImage(image, (tile%3)*size, Math.floor(tile/3)*size, size, size,
     (w-side)/2, (h-side)/2, side, side);
+  ctx.filter = 'none';
   if (host.dataset.location === 'bedroom_mirror') {
     ctx.translate(w,0);
     ctx.scale(-1,1);

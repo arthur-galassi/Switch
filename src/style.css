@@ -156,6 +156,7 @@ body.cover {
   z-index:-1;
 }
 .stage:after {background:radial-gradient(ellipse,transparent 45%,#06141c4d 100%);border:1px solid #ffdeb021;border-radius:inherit}
+.stage[data-camera="portrait"]:before {filter:blur(.6cqmax)}
 .stage canvas {display:block;width:100%;height:100%}
 .stage[data-location="bedroom_mirror"] {border-radius:45% 45% 1rem 1rem;box-shadow:0 0 0 4px #967450,0 0 0 9px #271f18,0 0 0 10px #9e8052}
 .stage[data-location="bedroom_mirror"] canvas {transform:scaleX(-1)}

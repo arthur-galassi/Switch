@@ -7,6 +7,7 @@ import { dedup, sparse } from '@gltf-transform/functions';
 import { Texture, Vector3 } from 'three';
 import sharp from 'sharp';
 import runtime from './src/human/runtime.ts';
+import { textiles } from './textiles.mts';
 
 const { DEFAULT_HUMAN, loadHumanPackage, HumanAvatar } = runtime;
 const destination = process.argv[2];
@@ -110,7 +111,16 @@ async function build(male) {
     skin: male ? 'young_caucasian_male2' : 'young_caucasian_female',
     eyes:'ice', hair:male?'short02':'culturalibre_hair_01',
     eyebrows:'eyebrow001',
-    eyebrowColor: '#482619', eyelashes:male?'eyelashes02':'eyelashes01',
+    detail: male ? {
+      headSquare:.22, cheekBones:.15, headWidth:.14, jaw:.15, chinWidth:.25,
+      chinCleft:.23, browDepth:.18, noseBridge:.08, noseDepth:.11,
+      eyeOpening:-.10, upperLip:.08, lowerLip:.09
+    } : {
+      cheekBones:.2, headOval:.18, chinWidth:-.17, jaw:-.13, eyeTilt:.18,
+      eyeSize:.08, eyeOpening:-.12, noseWidth:-.12, noseTip:.15,
+      upperLip:.2, lowerLip:.18, mouthWidth:-.08
+    },
+    eyebrowColor: '#482619', eyelashes:'eyelashes01',
     clothes:[male?'male_casualsuit04':'female_casualsuit01','shoes05'] };
   const actor = new HumanAvatar(pkg);
   const [body, suit] = await bodies(actor, config);
@@ -181,40 +191,8 @@ async function build(male) {
       if(id==='eyebrows') material.setBaseColorFactor([...mat.color.toArray(),1]);
       const uv=packed(attrs.uv.array,2);
       let data=readFileSync(mat.map.name);
-      if(id.startsWith('shirt')) {
-        // Project a repeating, neutral fabric stripe pattern in rest space.
-        const printed=id==='shirt_print';
-        const w=64, h=128, pixels=Buffer.alloc(w*h*3);
-        for(let y=0;y<h;y++) for(let x=0;x<w;x++){
-          const base=printed && (y<27 || y>38 && y<43) ? 105 : 243;
-          pixels.fill(base-(x*11+y*7+x*y)%12,(y*w+x)*3,(y*w+x+1)*3);
-        }
-        data=await sharp(pixels,{raw:{width:w,height:h,channels:3}}).webp().toBuffer();
-        for(let i=0;i<ids.length;i++){
-          uv[2*i]=pos[3*i]*30;
-          uv[2*i+1]=pos[3*i+1]*16;
-        }
-      } else if(id.startsWith('pants') || id.startsWith('shoes')){
-        // Neutralize fabric albedo so the game palette can tint it.
-        data=await sharp(data).greyscale().linear(id==='shoes_boot'?4:1.5,
-          id==='pants_cargo'?110:48).webp({quality:85}).toBuffer();
-        if(id.startsWith('shoes')) {
-          // Keep the upper sock inside the hem on the tapered jeans.
-          for(let i=0;i<pos.length;i+=3) {
-            const t=clamp((pos[i+1]-.11)/.08)*.25;
-            pos[i] += (Math.sign(pos[i])*(male ? .19 : .16)-pos[i])*t;
-            pos[i+2] += (.03-pos[i+2])*t;
-          }
-        }
-        if(id==='pants_cargo') {
-          for(let i=0;i<pos.length;i+=3) {
-            const y=pos[i+1], x=pos[i], k=male ? .9 : 1;
-            const pocket=clamp((.72-y*k)*100)*clamp((y*k-.55)*100);
-            pos[i] += Math.sign(x)*clamp((Math.abs(x)-.10)/.07)*(.016*pocket+.009);
-          }
-        }
-      } else if(id==='iris') {
-        data=await sharp(data).modulate({saturation:0,brightness:1.35}).webp().toBuffer();
+      if (/^(shirt|pants|shoes)/.test(id)) {
+        data=await textiles({id,male,pos,uv,prim,material,doc,path:mat.map.name});
       } else if(id.startsWith('hair')) {
         data=await sharp(data).resize(640,640).webp({quality:84}).toBuffer();
       }
