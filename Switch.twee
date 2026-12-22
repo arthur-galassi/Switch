@@ -6,76 +6,211 @@ Switch
  "ifid": "4F33548F-BB67-4669-9D24-2A98457AA195",
  "format": "SugarCube",
  "format-version": "2.30.0",
- "start": "Plantão"
+ "start": "Início"
 }
 
-:: StoryStylesheet [stylesheet]
-body { background: radial-gradient(ellipse at top left,#133538,#091417 65%) fixed; color:#f3ecdc; }
-#passages { max-width:36rem; margin:9vh auto; font:1.24rem/1.55 Georgia,serif; }
-.passage h1 { font: bold clamp(2rem,6vw,4rem)/1 Georgia,serif; margin:.4em 0; }
-.passage small { color:#ffbd68; font: bold .83rem monospace; letter-spacing:.16em; }
-.passage a { display:block; padding:.7em 1em; background:#143337; border-left:3px solid #70dec5; color:#adf6e4; font:1rem/1.5 system-ui; }
-.passage a:hover,.passage a:focus { background:#205054; color:white; }
+:: StoryInit
+<<protagonist "ana">>
 
-:: Plantão {"position":"350,50"}
+:: Início {"position":"450,25"}
+<section class="intro">
+<small>Linha 04 &nbsp; / &nbsp; Ficção interativa</small>
+<h1>Último<br><em>turno</em></h1>
+<p>Há vinte anos, seu pai desapareceu no último trem. Hoje, você assume o plantão na mesma estação.</p>
+<div class="question">Quem vai contar essa história?</div>
+<div class="pair"><<link "Ana" "Quarto">><<protagonist "ana">><</link>><<link "Léo" "Quarto">><<protagonist "leo">><</link>></div>
+</section>
+
+:: Quarto {"position":"450,325"}
+<<scene "bedroom">>
+<small>Dia $day &nbsp; / &nbsp; Em casa</small>
+<h1>Antes do plantão</h1>
+<p>O crachá de $character.name está na cômoda. No verso, uma foto do seu pai de uniforme, ao lado da velha locomotiva verde.</p>
+<p>Ainda dá tempo de sair antes de pegar o turno da noite.</p>
+<div class="grid">
+[[Olhar no espelho->Espelho]][[Abrir o armário->Armário]]
+[[Ir ao salão->Salão]][[Ir à academia->Academia]]
+[[Passar no café->Café]][[Dormir até amanhã->Descanso]]
+</div>
+[[Assumir o plantão->Plantão]]
+
+:: Espelho {"position":"25,150"}
+<<scene "bedroom_mirror">><<animation "look_mirror">><<showCharacter>>
+<small>Em casa &nbsp; / &nbsp; Espelho</small>
+<h1>Seu reflexo</h1>
+<p><<reflection>>. Você vira o rosto de um lado para o outro. Por um instante, enxerga o sorriso do seu pai.</p>
+[[Observar de perto->Detalhe]]
+[[Voltar ao quarto->Quarto]]
+
+:: Detalhe {"position":"25,25"}
+<<scene "bedroom_mirror">><<camera "portrait">><<animation "smile">>
+<small>Espelho &nbsp; / &nbsp; Detalhe</small>
+<h1>Traços de família</h1>
+<p>Até a maneira de fechar os olhos na hora de sorrir é igual.</p>
+[[Voltar ao quarto->Quarto]]
+
+:: Salão {"position":"875,325"}
+<<scene "salon">><<animation "sit_down">>
+<small>Rua do Trilho &nbsp; / &nbsp; Salão</small>
+<h1>Um novo corte</h1>
+<p>Rosa abre a gaveta de tintas. “Seu pai só vinha aqui antes de uma grande viagem. E você, vai pra onde?”</p>
+[[Pedir um loiro dourado->Loiro]]
+[[Tingir de preto->Preto]]
+[[Escolher um ruivo acobreado->Ruivo]]
+<<if $character.hair.style is "long">>[[Cortar bem curto->Corte]]<<else>>[[Colocar extensões->Extensões]]<</if>>
+[[Voltar ao quarto->Quarto]]
+
+:: Loiro {"position":"1025,25"}
+<<setHairColor "blonde">><<include "Resultado">>
+
+:: Preto {"position":"1025,150"}
+<<setHairColor "black">><<include "Resultado">>
+
+:: Ruivo {"position":"1025,275"}
+<<setHairColor "copper">><<include "Resultado">>
+
+:: Corte {"position":"1025,400"}
+<<setHairStyle "short">><<include "Resultado">>
+
+:: Extensões {"position":"1025,525"}
+<<setHairStyle "long">><<include "Resultado">>
+
+:: Resultado {"position":"1175,275"}
+<<scene "salon">><<pose "sitting">><<animation "touch_hair">><<expression "happy">>
+<small>Salão &nbsp; / &nbsp; Pronto</small>
+<h1>O toque final</h1>
+<p><<reflection>>. Rosa solta a capa e passa o espelho. “Pra viagem dar sorte.”</p>
+[[Voltar ao quarto->Quarto]]
+
+:: Armário {"position":"25,325"}
+<<scene "bedroom">><<pose "hands_hips">>
+<small>Em casa &nbsp; / &nbsp; Armário</small>
+<h1>O que vestir?</h1>
+<p>No fundo da gaveta, a velha camiseta listrada que vocês usavam nas viagens de trem.</p>
+[[Vestir a camiseta azul->Azul]]
+[[Usar o conjunto de viagem->Viagem]]
+[[Pôr a roupa de treino->Esporte]]
+[[Experimentar lentes e maquiagem->Festa]]
+[[Tirar lentes e maquiagem->Natural]]
+[[Voltar ao quarto->Quarto]]
+
+:: Azul {"position":"25,475"}
+<<wear "shirt" "blue">><<include "Provador">>
+
+:: Viagem {"position":"150,475"}
+<<wear "shirt" "stripe">><<wear "pants" "cargo">><<wear "shoes" "brown">><<include "Provador">>
+
+:: Esporte {"position":"275,475"}
+<<wear "shirt" "sage">><<wear "pants" "black">><<wear "shoes" "white">><<include "Provador">>
+
+:: Festa {"position":"400,475"}
+<<setEyeColor "blue">><<setMakeup "rose">><<include "Detalhe">>
+
+:: Natural {"position":"525,475"}
+<<if $character.id is "ana">><<setEyeColor "green">><<else>><<setEyeColor "brown">><</if>>
+<<setMakeup "natural">><<include "Detalhe">>
+
+:: Provador {"position":"150,625"}
+<<scene "bedroom">><<pose "hands_hips">><<expression "happy">>
+<small>Em casa &nbsp; / &nbsp; Armário</small>
+<h1>Na medida</h1>
+<p>O tecido ainda tem o cheiro de lavanda das gavetas de madeira.</p>
+[[Experimentar outra peça->Armário]]
+[[Voltar ao quarto->Quarto]]
+
+:: Academia {"position":"275,625"}
+<<scene "gym">><<animation "cross_arms">>
+<small>Rua do Trilho &nbsp; / &nbsp; Academia</small>
+<h1>Última série</h1>
+<p>A chuva bate no telhado de zinco. O treinador aponta para o relógio. “Mais uma série antes de fechar?”</p>
+[[Fazer os agachamentos->Treino]]
+[[Voltar ao quarto->Quarto]]
+
+:: Treino {"position":"275,750"}
+<<changeBody "muscle" 6>><<changeBody "glutes" 5>><<changeBody "thighs" 4>>
+<<scene "gym">><<animation "workout">>
+<small>Academia &nbsp; / &nbsp; Treino</small>
+<h1>Mais uma</h1>
+<p>Um, dois, três. Entre as repetições, o apito distante de um trem marca o ritmo da respiração.</p>
+[[Voltar ao quarto->Quarto]]
+
+:: Café {"position":"425,625"}
+<<scene "cafe">><<pose "sitting">>
+<small>Rua do Trilho &nbsp; / &nbsp; Café</small>
+<h1>Mesa de sempre</h1>
+<p>A atendente já vem com duas xícaras. Para no meio do caminho. “Desculpa, por um segundo achei que você estava com ele.”</p>
+[[Pedir o jantar da casa->Jantar]]
+[[Voltar ao quarto->Quarto]]
+
+:: Jantar {"position":"425,750"}
+<<changeBody "weight" 2>><<changeBody "waist" 1>>
+<<scene "cafe">><<animation "stand_up">>
+<small>Café &nbsp; / &nbsp; Fim da tarde</small>
+<h1>Por conta da casa</h1>
+<p>Um prato de arroz, feijão e abóbora assada. Ao levantar, você nota a segunda xícara vazia no lugar em frente.</p>
+[[Voltar ao quarto->Quarto]]
+
+:: Descanso {"position":"575,625"}
+<<set $day += 1>><<changeHairLength 1>>
+<<scene "bedroom">><<animation "sleep">>
+<small>Dia $day &nbsp; / &nbsp; Amanhecer</small>
+<h1>Outra manhã</h1>
+<p>Você troca o plantão com um colega e dorme até o sol entrar pelas frestas. No sonho, o trem passa duas vezes.</p>
+[[Levantar->Quarto]]
+
+:: Plantão {"position":"350,990"}
+<<scene "cabin">><<animation "walk">><<timed 2s>><<animation "idle">><<camera "portrait">><<expression "surprised">><</timed>>
 <<set $codigo = false>><small>LINHA 04 • 23H58</small>
-! Último turno
-O telefone toca na cabine de sinalização. Do outro lado, você reconhece a própria voz.
-
-— Daqui a dois minutos, o trem vai passar duas vezes. Mande o segundo para o desvio.
-
-A ligação cai. No painel, dois pontos de luz carregam o mesmo número de trem.
-
+<h1>Último turno</h1>
+<p>O telefone toca na cabine de sinalização. Do outro lado, você reconhece a própria voz.</p>
+<p>— Daqui a dois minutos, o trem vai passar duas vezes. Mande o segundo para o desvio.</p>
+<p>A ligação cai. No painel, dois pontos de luz carregam o mesmo número de trem.</p>
 [[Ouvir a gravação da chamada->Fita]]
 [[Ir direto à alavanca->Agulha]]
 
-:: Fita {"position":"100,225"}
+:: Fita {"position":"100,1165"}
+<<scene "cabin">><<pose "leaning">><<expression "sad">>
 <<set $codigo = true>><small>GRAVADOR • CANAL 02</small>
-! Por baixo da voz
-Você aumenta o volume. Ao fundo, alguém bate no vidro. Duas pancadas curtas, uma longa.
-
-É o sinal que seu pai usava quando dirigia o último trem. No manual, ainda está lá, na letra dele. //Parada de emergência. Repetir na chave do telégrafo.//
-
+<h1>Por baixo da voz</h1>
+<p>Você aumenta o volume. Ao fundo, alguém bate no vidro. Duas pancadas curtas, uma longa.</p>
+<p>É o sinal que seu pai usava quando dirigia o último trem. No manual, ainda está lá, na letra dele. //Parada de emergência. Repetir na chave do telégrafo.//</p>
 [[Correr até o painel->Agulha]]
 
-:: Agulha {"position":"350,225"}
+:: Agulha {"position":"350,1165"}
+<<scene "cabin">><<pose "side">>
 <small>LINHA 04 • 23H59</small>
-! Dois faróis
-O primeiro trem passa. Na última janela, uma criança encosta a testa no vidro. Você ainda tem aquele casaco amarelo guardado em casa.
-
-O segundo trem surge na curva. O desvio leva à estação onde seu pai desapareceu há vinte anos.
-
+<h1>Dois faróis</h1>
+<p>O primeiro trem passa. Na última janela, uma criança encosta a testa no vidro. Você ainda tem aquele casaco amarelo guardado em casa.</p>
+<p>O segundo trem surge na curva. O desvio leva à estação onde seu pai desapareceu há vinte anos.</p>
 [[Acionar o desvio->Estação]]
 [[Manter a linha aberta->Eco]]
 <<if $codigo>>[[Transmitir duas curtas e uma longa->Resposta]]<</if>>
 
-:: Estação {"position":"100,410"}
+:: Estação {"position":"100,1350"}
+<<scene "platform">><<pose "back">>
 <small>FINAL 01 • EMBARQUE</small>
-! Plataforma zero
-O trem entra no desvio. A estação abandonada se acende, janela por janela. Quando você abre a porta da cabine, dá de cara com o cobrador.
-
-— Seu pai guardou um lugar pra você.
-
-No bilhete, a data de ontem.
-
+<h1>Plataforma zero</h1>
+<p>O trem entra no desvio. A estação abandonada se acende, janela por janela. Quando você abre a porta da cabine, dá de cara com o cobrador.</p>
+<p>— Seu pai guardou um lugar pra você.</p>
+<p>No bilhete, a data de ontem.</p>
 [[Jogar novamente->Plantão]]
+[[Escolher outro protagonista->Início]]
 
-:: Eco {"position":"350,410"}
+:: Eco {"position":"350,1350"}
+<<scene "cabin">><<pose "arms_crossed">>
 <small>FINAL 02 • RETORNO</small>
-! Linha ocupada
-Os dois pontos se fundem. O relógio recua dois minutos e o telefone chama. Desta vez, é você quem disca.
-
-Assim que ouve a própria respiração do outro lado, sabe exatamente o que dizer.
-
+<h1>Linha ocupada</h1>
+<p>Os dois pontos se fundem. O relógio recua dois minutos e o telefone chama. Desta vez, é você quem disca.</p>
+<p>Assim que ouve a própria respiração do outro lado, sabe exatamente o que dizer.</p>
 [[Jogar novamente->Plantão]]
+[[Escolher outro protagonista->Início]]
 
-:: Resposta {"position":"600,410"}
+:: Resposta {"position":"600,1350"}
+<<scene "platform">><<animation "smile">><<expression "happy">>
 <small>FINAL 03 • DESEMBARQUE</small>
-! Fim do plantão
-O trem para. Um homem de uniforme salta na brita e sobe a escada da cabine. Ele não envelheceu um dia.
-
-Seu pai olha para o seu rosto, procura as palavras e acaba batendo no vidro. Duas curtas, uma longa.
-
-Você abre a porta.
-
+<h1>Fim do plantão</h1>
+<p>O trem para. Um homem de uniforme salta na brita e sobe a escada da cabine. Ele não envelheceu um dia.</p>
+<p>Seu pai olha para o seu rosto, procura as palavras e acaba batendo no vidro. Duas curtas, uma longa.</p>
+<p>Você abre a porta.</p>
 [[Jogar novamente->Plantão]]
+[[Escolher outro protagonista->Início]]

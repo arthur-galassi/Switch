@@ -1,0 +1,16 @@
+{
+  "name": "switch-fiction",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "node --test tests/*.test.js",
+    "playthrough": "python tests/playthrough.py"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "5.3.1",
+    "@fontsource-variable/fraunces": "5.3.2",
+    "esbuild": "0.27.4",
+    "three": "0.180.0"
+  }
+}
