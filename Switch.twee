@@ -1,0 +1,81 @@
+:: StoryTitle
+Switch
+
+:: StoryData
+{
+ "ifid": "4F33548F-BB67-4669-9D24-2A98457AA195",
+ "format": "SugarCube",
+ "format-version": "2.30.0",
+ "start": "Plantão"
+}
+
+:: StoryStylesheet [stylesheet]
+body { background: radial-gradient(ellipse at top left,#133538,#091417 65%) fixed; color:#f3ecdc; }
+#passages { max-width:36rem; margin:9vh auto; font:1.24rem/1.55 Georgia,serif; }
+.passage h1 { font: bold clamp(2rem,6vw,4rem)/1 Georgia,serif; margin:.4em 0; }
+.passage small { color:#ffbd68; font: bold .83rem monospace; letter-spacing:.16em; }
+.passage a { display:block; padding:.7em 1em; background:#143337; border-left:3px solid #70dec5; color:#adf6e4; font:1rem/1.5 system-ui; }
+.passage a:hover,.passage a:focus { background:#205054; color:white; }
+
+:: Plantão {"position":"350,50"}
+<<set $codigo = false>><small>LINHA 04 • 23H58</small>
+! Último turno
+O telefone toca na cabine de sinalização. Do outro lado, você reconhece a própria voz.
+
+— Daqui a dois minutos, o trem vai passar duas vezes. Mande o segundo para o desvio.
+
+A ligação cai. No painel, dois pontos de luz carregam o mesmo número de trem.
+
+[[Ouvir a gravação da chamada->Fita]]
+[[Ir direto à alavanca->Agulha]]
+
+:: Fita {"position":"100,225"}
+<<set $codigo = true>><small>GRAVADOR • CANAL 02</small>
+! Por baixo da voz
+Você aumenta o volume. Ao fundo, alguém bate no vidro. Duas pancadas curtas, uma longa.
+
+É o sinal que seu pai usava quando dirigia o último trem. No manual, ainda está lá, na letra dele. //Parada de emergência. Repetir na chave do telégrafo.//
+
+[[Correr até o painel->Agulha]]
+
+:: Agulha {"position":"350,225"}
+<small>LINHA 04 • 23H59</small>
+! Dois faróis
+O primeiro trem passa. Na última janela, uma criança encosta a testa no vidro. Você ainda tem aquele casaco amarelo guardado em casa.
+
+O segundo trem surge na curva. O desvio leva à estação onde seu pai desapareceu há vinte anos.
+
+[[Acionar o desvio->Estação]]
+[[Manter a linha aberta->Eco]]
+<<if $codigo>>[[Transmitir duas curtas e uma longa->Resposta]]<</if>>
+
+:: Estação {"position":"100,410"}
+<small>FINAL 01 • EMBARQUE</small>
+! Plataforma zero
+O trem entra no desvio. A estação abandonada se acende, janela por janela. Quando você abre a porta da cabine, dá de cara com o cobrador.
+
+— Seu pai guardou um lugar pra você.
+
+No bilhete, a data de ontem.
+
+[[Jogar novamente->Plantão]]
+
+:: Eco {"position":"350,410"}
+<small>FINAL 02 • RETORNO</small>
+! Linha ocupada
+Os dois pontos se fundem. O relógio recua dois minutos e o telefone chama. Desta vez, é você quem disca.
+
+Assim que ouve a própria respiração do outro lado, sabe exatamente o que dizer.
+
+[[Jogar novamente->Plantão]]
+
+:: Resposta {"position":"600,410"}
+<small>FINAL 03 • DESEMBARQUE</small>
+! Fim do plantão
+O trem para. Um homem de uniforme salta na brita e sobe a escada da cabine. Ele não envelheceu um dia.
+
+Seu pai olha para o seu rosto, procura as palavras e acaba batendo no vidro. Duas curtas, uma longa.
+
+Você abre a porta.
+
+[[Jogar novamente->Plantão]]
