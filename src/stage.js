@@ -1,4 +1,6 @@
 import { portrait } from './portrait.js';
+import { selectRender } from './renders.js';
+import { prepareMedia, captureMedia } from './media.js';
 import { groom } from './hair.js';
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -119,12 +121,14 @@ function studio() {
 }
 
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-let stage, current, generation = 0, frame, observer;
+let stage, current, media, generation = 0, frame, observer;
 export function leave() {
   generation++;
   cancelAnimationFrame(frame);
   observer?.disconnect();
   reduceMotion.onchange = null;
+  media?.dispose();
+  media = null;
   if (current) {
     stage.set.remove(current.root);
     stage.gl.domElement.remove();
@@ -141,6 +145,28 @@ export async function show(host, character, shot) {
   host.style.setProperty('--tile-y', Math.floor(tile/3)*100+'%');
   host.setAttribute('aria-label', name + '. ' + describe(character));
   const status = host.querySelector('.status');
+  host.dataset.camera = shot.camera;
+  const render = selectRender(character, shot);
+  if (render) {
+    try {
+      const prepared = await prepareMedia(render);
+      if (request !== generation || !host.isConnected) return;
+      media = prepared;
+      host.dataset.media = shot.render;
+      if (render.label) host.setAttribute('aria-label',render.label);
+      Object.assign(media.canvas.dataset, {
+        ready:'true', actor:character.id, hair:character.hair.color, sheet:render.sheet
+      });
+      host.append(media.canvas);
+      status.hidden = true;
+      media.motion(reduceMotion.matches);
+      reduceMotion.onchange = event => media.motion(event.matches);
+      return;
+    } catch (error) {
+      if (request !== generation) return;
+      console.warn('Falha ao carregar o plano. Usando a cena 3D.', error);
+    }
+  }
   try {
     stage ??= studio();
     const model = await actor(character.id);
@@ -175,7 +201,6 @@ export async function show(host, character, shot) {
     rim.intensity = night ? 4.4 : 3.2;
     stage.contact.position.z = chair.visible ? .18 : .04;
     stage.contact.scale.x = bed.visible ? 2 : 1;
-    host.dataset.camera = shot.camera;
     const mirror = shot.camera === 'mirror';
     const walking = shot.pose === 'walking' || shot.animation === 'walk';
     const entering = walking && shot.location === 'cabin';
@@ -241,8 +266,9 @@ export async function show(host, character, shot) {
 // Ferramenta do autor. Captura um quadro em PNG sem menus nem texto da passagem.
 // As coordenadas do mosaico acompanham o recorte do CSS (.stage:before).
 export async function capture() {
+  if (media) return download(captureMedia(media),media.canvas);
   const canvas = stage?.gl.domElement;
-  if (!current || canvas.dataset.ready !== 'true') throw Error('Aguarde a cena 3D.');
+  if (!current || canvas.dataset.ready !== 'true') throw Error('Aguarde a cena.');
   const request = generation;
   const image = new Image();
   const host = canvas.parentElement;
@@ -265,6 +291,11 @@ export async function capture() {
   }
   stage.gl.render(stage.scene,stage.camera);
   ctx.drawImage(canvas,0,0);
+  download(output,canvas);
+}
+
+function download(output,canvas) {
+  const host = canvas.parentElement;
   const link = document.createElement('a');
   link.download = 'switch-' + canvas.dataset.actor + '-' + host.dataset.location + '.png';
   link.href = output.toDataURL('image/png');

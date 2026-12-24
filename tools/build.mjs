@@ -9,7 +9,7 @@ try {
   // Tweego incorpora tudo no HTML, inclusive os GLBs e o motor do jogo.
   await build({
     entryPoints: ['src/story.js', 'src/style.css'], outdir: temp, bundle: true,
-    loader: {'.png':'dataurl','.glb':'binary','.woff2':'dataurl'},
+    loader: {'.webp':'dataurl','.webm':'dataurl','.png':'dataurl','.glb':'binary','.woff2':'dataurl'},
     minify: true, target: 'es2022', legalComments: 'inline'
   });
   execFileSync(process.env.TWEEGO || 'tweego', ['--head=src/head.html','-f','sugarcube-2','-o','Switch.html',

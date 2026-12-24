@@ -30,16 +30,21 @@ def play(page, url):
     def character():
         return page.evaluate("SugarCube.State.variables.character")
 
-    def portrait(actor, hair):
+    def portrait(actor, hair, sheet="mirror"):
         # Compare a imagem no mesmo espelho, com o mesmo enquadramento.
         canvas = page.locator(
             f'canvas[data-ready="true"][data-actor="{actor}"][data-hair="{hair}"]:visible'
         )
         canvas.wait_for()
-        assert canvas.evaluate("""el => {
-            const gl = el.getContext('webgl2');
-            return gl && !gl.isContextLost() && gl.drawingBufferWidth > 0;
-        }""")
+        if sheet:
+            assert canvas.get_attribute("data-sheet") == actor + "-" + sheet
+            assert canvas.evaluate("el => el.width > 300 && !!el.getContext('2d')")
+        else:
+            assert not canvas.get_attribute("data-sheet")
+            assert canvas.evaluate("""el => {
+                const gl = el.getContext('webgl2');
+                return gl && !gl.isContextLost() && gl.drawingBufferWidth > 0;
+            }""")
         check()
         return canvas.screenshot()
 
@@ -53,7 +58,10 @@ def play(page, url):
             page.wait_for_function("name => SugarCube.State.passage === name", arg=destination)
             check()
 
+    # Depois do HTML, nenhuma cena precisa de rede.
+    page.context.set_offline(True)
     go("Léo")
+    portrait("leo", "brown", "room")
     page.locator("#previous").click()
     assert page.evaluate("SugarCube.State.passage") == "Início"
     go("Ana", "Espelho")
@@ -65,6 +73,7 @@ def play(page, url):
     assert portrait("ana", "brown") != before
     assert page.locator(".stage").get_attribute("data-camera") == "portrait"
     go("Quarto", "Salão", "Loiro")
+    portrait("ana", "blonde", "salon")
     assert character()["hair"]["color"] == "blonde"
     assert page.evaluate("SugarCube.Engine.backward()")
     assert character()["hair"]["color"] == "brown"
@@ -90,21 +99,42 @@ def play(page, url):
     assert character()["body"]["muscle"] == trained
     assert character()["clothes"]["shirt"] == "blue"
     assert character()["hair"] == saved["hair"]
-    portrait("ana", "blonde")
+    portrait("ana", "blonde", None)
 
     # Comece outra partida na mesma origem, mantendo o salvamento local.
     page.evaluate("sessionStorage.clear()")
+    page.context.set_offline(False)
     page.reload()
+    page.context.set_offline(True)
     go("Léo", "Espelho")
     assert character()["id"] == "leo"
-    assert portrait("leo", character()["hair"]["color"]) != before
+    previous = portrait("leo", "brown")
+    assert previous != before
+    for dest, color in [("Preto", "black"), ("Ruivo", "copper")]:
+        go("Quarto", "Salão", dest, "Quarto", "Espelho")
+        photo = portrait("leo", color)
+        assert photo != previous
+        previous = photo
     assert page.evaluate("SugarCube.Save.slots.load(0)")
     assert page.evaluate("SugarCube.State.passage") == "Espelho"
     assert character() == saved
     assert portrait("ana", "blonde") == dyed
 
     # A pista desbloqueia a terceira saída somente na partida atual.
-    go("Quarto", "Plantão", "Fita", "Agulha", "Resposta", "Plantão", "Agulha")
+    go("Quarto", "Plantão", "Fita")
+    page.locator('.stage canvas[data-sheet="recorder"]').wait_for()
+    assert page.locator(".stage video").count() == 0
+    page.emulate_media(reduced_motion="no-preference")
+    page.wait_for_function("""() => {
+        const clip = document.querySelector('.stage video');
+        return clip && !clip.paused && clip.currentTime > 0 && clip.videoWidth > 0;
+    }""")
+    with page.expect_download() as png:
+        page.evaluate("SugarCube.setup.captureScene()")
+    assert png.value.path().read_bytes().startswith(b"\x89PNG")
+    page.emulate_media(reduced_motion="reduce")
+    page.locator(".stage video").wait_for(state="detached")
+    go("Agulha", "Resposta", "Plantão", "Agulha")
     assert page.locator('a[data-passage="Resposta"]').count() == 0
     go("Estação", "Plantão", "Agulha", "Eco")
     check()

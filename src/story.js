@@ -50,7 +50,7 @@ function refresh() {
   if (host && host.isConnected && visible) show(host,v.character,{...v.scene});
 }
 
-for (const action of ['scene','camera','pose','animation','expression','showCharacter',
+for (const action of ['scene','render','camera','pose','animation','expression','showCharacter',
   'setHairColor','setEyeColor','setMakeup','setHairStyle','changeHairLength','wear','changeBody','setBody']) {
   Macro.add(action, {handler() {
     const v = State.variables;

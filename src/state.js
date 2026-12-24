@@ -28,6 +28,7 @@ export const places = {
   cabin: [4,'Cabine'], platform: [5,'Plataforma']
 };
 export const directions = {
+  render: ['room','mirror','detail','salon','finish','recorder'],
   pose: ['standing','sitting','walking','arms_crossed','hands_hips','lying_down','back','side','leaning'],
   expression: ['neutral','happy','sad','surprised','angry'],
   animation: ['idle','walk','sit_down','stand_up','look_mirror','touch_hair','cross_arms','smile','sleep','workout'],
@@ -71,8 +72,10 @@ export function apply(v, action, key, value) {
       v.scene = direction(key);
       c.appearance.expression = 'neutral';
       break;
+    case 'render': v.scene.render = choose(key, directions.render); break;
     case 'camera': case 'animation': case 'pose': case 'expression':
       v.scene[action] = choose(key, directions[action]);
+      delete v.scene.render;
       if (action === 'expression') c.appearance.expression = key;
       break;
     case 'wear':

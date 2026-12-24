@@ -22,10 +22,10 @@ Switch
 </section>
 
 :: Quarto {"position":"450,325"}
-<<scene "bedroom">>
+<<scene "bedroom">><<render "room">>
 <small>Dia $day &nbsp; / &nbsp; Em casa</small>
 <h1>Antes do plantão</h1>
-<p>O crachá de $character.name está na cômoda. No verso, uma foto do seu pai de uniforme, ao lado da velha locomotiva verde.</p>
+<p>Você pega o crachá de $character.name na cômoda. No verso, uma foto do seu pai de uniforme, ao lado da velha locomotiva verde.</p>
 <p>Ainda dá tempo de sair antes de pegar o turno da noite.</p>
 <div class="grid">
 [[Olhar no espelho->Espelho]][[Abrir o armário->Armário]]
@@ -35,7 +35,7 @@ Switch
 [[Assumir o plantão->Plantão]]
 
 :: Espelho {"position":"25,150"}
-<<scene "bedroom_mirror">><<animation "look_mirror">><<showCharacter>>
+<<scene "bedroom_mirror">><<animation "look_mirror">><<showCharacter>><<render "mirror">>
 <small>Em casa &nbsp; / &nbsp; Espelho</small>
 <h1>Seu reflexo</h1>
 <p><<reflection>>. Você vira o rosto de um lado para o outro. Por um instante, enxerga o sorriso do seu pai.</p>
@@ -43,14 +43,14 @@ Switch
 [[Voltar ao quarto->Quarto]]
 
 :: Detalhe {"position":"25,25"}
-<<scene "bedroom_mirror">><<camera "portrait">><<animation "smile">>
+<<scene "bedroom_mirror">><<camera "portrait">><<animation "smile">><<render "detail">>
 <small>Espelho &nbsp; / &nbsp; Detalhe</small>
 <h1>Traços de família</h1>
 <p>Até a maneira de fechar os olhos na hora de sorrir é igual.</p>
 [[Voltar ao quarto->Quarto]]
 
 :: Salão {"position":"875,325"}
-<<scene "salon">><<animation "sit_down">>
+<<scene "salon">><<animation "sit_down">><<render "salon">>
 <small>Rua do Trilho &nbsp; / &nbsp; Salão</small>
 <h1>Um novo corte</h1>
 <p>Rosa abre a gaveta de tintas. “Seu pai só vinha aqui antes de uma grande viagem. E você, vai pra onde?”</p>
@@ -76,7 +76,7 @@ Switch
 <<setHairStyle "long">><<include "Resultado">>
 
 :: Resultado {"position":"1175,275"}
-<<scene "salon">><<pose "sitting">><<animation "touch_hair">><<expression "happy">>
+<<scene "salon">><<pose "sitting">><<animation "touch_hair">><<expression "happy">><<render "finish">>
 <small>Salão &nbsp; / &nbsp; Pronto</small>
 <h1>O toque final</h1>
 <p><<reflection>>. Rosa solta a capa e passa o espelho. “Pra viagem dar sorte.”</p>
@@ -169,7 +169,7 @@ Switch
 [[Ir direto à alavanca->Agulha]]
 
 :: Fita {"position":"100,1165"}
-<<scene "cabin">><<pose "leaning">><<expression "sad">>
+<<scene "cabin">><<pose "leaning">><<expression "sad">><<render "recorder">>
 <<set $codigo = true>><small>GRAVADOR • CANAL 02</small>
 <h1>Por baixo da voz</h1>
 <p>Você aumenta o volume. Ao fundo, alguém bate no vidro. Duas pancadas curtas, uma longa.</p>

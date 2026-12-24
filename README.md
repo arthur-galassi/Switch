@@ -4,11 +4,11 @@ Uma história em português para Twine e SugarCube 2. Ana ou Léo assumem o plan
 
 ## Personagens no jogo
 
-Estas capturas do Chromium mostram a cena **Olhar no espelho → Observar de perto** com movimento reduzido.
+O quarto, o salão e o espelho usam imagens preparadas para cada protagonista e cor de cabelo. Estas capturas do Chromium mostram o reflexo de perto e o resultado da visita ao salão.
 
-| Ana | Léo |
-| --- | --- |
-| ![Ana no espelho](docs/ana.png) | ![Léo no espelho](docs/leo.png) |
+| Ana | Léo | Ana após a tintura |
+| --- | --- | --- |
+| ![Ana no espelho](docs/ana.png) | ![Léo no espelho](docs/leo.png) | ![Ana loira](docs/ana-dyed.png) |
 
 ## Jogar
 
@@ -20,7 +20,9 @@ Baixe o arquivo **Switch.html** pelo botão de download do GitHub e abra-o em um
 4. Abra **Partidas** para salvar, carregar ou exportar o progresso. Os seis espaços são locais ao navegador e ao endereço do jogo. Para mover a partida entre dispositivos, exporte e depois importe o arquivo.
 5. Assuma o plantão. Ouvir a gravação libera uma opção na alavanca.
 
-O jogo respeita a preferência de movimento reduzido do sistema. Se o navegador não conseguir iniciar o 3D, a história continua com o cenário e uma descrição textual. A aparência é renderizada localmente em 3D sobre cenários estáticos. O jogo aplica detalhes de pele e cabelo aos modelos animados pelo esqueleto. O realismo varia com a pose, a iluminação e o dispositivo. Não há chamadas a serviços de geração de imagem durante o jogo.
+Em **Assumir o plantão → Ouvir a gravação da chamada**, um vídeo curto mostra o gravador em funcionamento. A preferência de movimento reduzido mantém a imagem parada. As imagens e o vídeo funcionam sem WebGL. Para as outras cenas e combinações de aparência sem foto compatível, o jogo mantém a animação 3D. Sem WebGL 2, essas cenas têm uma descrição textual e o cenário. Tudo fica no HTML e nenhuma imagem é gerada durante a partida.
+
+Consulte o [guia de pré-renderização](tools/RENDERS.md) para conhecer as opções de modelos humanos, licenças, planos disponíveis e produção de novas imagens.
 
 ## Escrever cenas
 
@@ -53,6 +55,7 @@ Use `<<scene>>` antes das instruções de direção. Ela exibe o protagonista e 
 | --- | --- |
 | `<<protagonist "ana">>` | Inicia uma nova ficha para `ana` ou `leo` |
 | `<<scene "salon">>` | `bedroom`, `bedroom_mirror`, `salon`, `gym`, `cafe`, `cabin`, `platform` |
+| `<<render "mirror">>` | Seleciona uma imagem ou vídeo depois da direção de cena. Aceita `room`, `mirror`, `detail`, `salon`, `finish` e `recorder`. |
 | `<<camera "full_body">>` | `full_body`, `mirror`, `portrait`. Os dois últimos são planos de uma pessoa em pé. |
 | `<<pose "sitting">>` | `standing`, `sitting`, `walking`, `arms_crossed`, `hands_hips`, `lying_down`, `back`, `side`, `leaning` |
 | `<<animation "walk">>` | `idle`, `walk`, `sit_down`, `stand_up`, `look_mirror`, `touch_hair`, `cross_arms`, `smile`, `sleep`, `workout` |
@@ -70,7 +73,7 @@ Use `<<scene>>` antes das instruções de direção. Ela exibe o protagonista e 
 
 As duas macros de corpo aceitam `height`, `weight` (volume, em escala relativa), `muscle`, `bust`, `waist`, `hips`, `glutes`, `thighs` e `shoulders`. Por exemplo, `<<changeBody "waist" -3>>` e `<<setBody "hips" 65>>`. Os valores do roteiro são ilustrativos e não simulam fisiologia. Verifique a aparência ao combinar várias mudanças extremas, sobretudo nas roupas, nos cabelos e nas mãos. Prefira uma ação de corpo inteiro por vez.
 
-Para baixar um **PNG** da cena sem interface, aguarde a aparição do personagem e execute `await SugarCube.setup.captureScene()` no console do navegador. O arquivo inclui o cenário e o personagem na resolução atual do canvas. A moldura do espelho e os textos ficam fora da captura.
+Para baixar um **PNG** da cena sem interface, aguarde a aparição do personagem e execute `await SugarCube.setup.captureScene()` no console do navegador. A captura inclui o enquadramento da foto, o quadro atual do vídeo ou a cena 3D. A moldura do espelho e os textos ficam fora da captura.
 
 ## Desenvolvimento
 
