@@ -220,3 +220,34 @@ body.cover {
     height:clamp(17rem,52svh,min(27rem,90vw));
   }
 }
+
+.chapter-shot{
+  position:absolute;top:50%;left:26%;transform:translate(-50%,-50%);
+  width:min(42%,65svh,650px);text-align:center;
+}
+.chapter-shot img,.chapter-shot canvas{display:block;width:100%;border-radius:45% 45% .9rem .9rem;box-shadow:0 2rem 6rem -2rem #000a}
+.chapter-shot.noite img{filter:brightness(.8) saturate(.78);box-shadow:0 0 0 1px #987657,0 0 8em #326b8c4d}
+.chapter-shot.noite:after{content:'';position:absolute;inset:0;border-radius:45% 45% .9rem .9rem;background:linear-gradient(120deg,#29519344,transparent 64%,#041923a6);pointer-events:none}
+.chapter-shot canvas{image-rendering:pixelated;border-radius:6%;border:5px solid #0c101c;box-shadow:0 0 0 1px #917656,0 0 88px #9f5c872e;box-sizing:border-box}
+.chapter-shot.espelho{width:min(44%,600px)}
+.chapter-shot iframe{border:0;width:100%;height:min(75svh,740px);display:block}
+.chapter-shot.espelho img{max-height:58svh;object-fit:contain;margin-bottom:1em}
+.chapter-shot button{background:var(--gold);color:var(--ink);border:0;border-radius:.55em;padding:.7em 1.35em}
+.chapter-shot.sono,.chapter-shot.despertar{
+  display:grid;place-content:center;aspect-ratio:1;overflow:hidden;
+  border-radius:50%;border:1px solid #b1dfee3b;background:radial-gradient(#113950,#071720 62%,#163343);
+  box-shadow:0 0 5rem #0e4566aa,inset 0 0 0 .6em #051521;color:#bee5ff
+}
+.chapter-shot.despertar{color:#ffe5bd;border-color:#ffc4827d;box-shadow:0 0 6rem #b85c264d,inset 0 0 0 .6em #151818;background:radial-gradient(ellipse at 80% 110%,#efa657,#864734 26%,#242333 62%,#101d28)}
+.chapter-shot span{font:300 clamp(3rem,10vw,9.5rem)/1.2 DM,sans-serif;letter-spacing:-.06em;font-variant-numeric:tabular-nums;text-shadow:0 0 .6em currentColor}
+.chapter-shot label{font-size:clamp(.66rem,1vw,.9rem);letter-spacing:.19em;text-transform:uppercase}
+.passage:has(.chapter-shot) h1 em{color:var(--gold);font-weight:380}
+.passage:has(.chapter-shot) a:first-of-type{background:var(--gold);color:var(--ink)}
+.passage:has(.chapter-shot) a:first-of-type:after{background:var(--ink)}
+.passage:has(.chapter-shot) a:first-of-type:hover{background:#ffdb9d}
+@media(max-width:760px){
+  .chapter-shot,.chapter-shot.espelho{position:relative;top:0;left:0;transform:none;width:min(90%,40svh);margin:0 auto 1.8rem}
+  .chapter-shot.espelho{width:min(100%,25rem);margin-bottom:1rem}
+  .chapter-shot iframe{height:clamp(360px,57svh,550px)}
+  .chapter-shot span{font-size:clamp(3rem,15vw,6rem)}
+}

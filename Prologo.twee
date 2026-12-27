@@ -1,0 +1,134 @@
+:: Até amanhã {"position":"50,1700"}
+<<set $apto = true, $pista = false, $trabalho = "", $atalho = false, $confiou = false>>
+<<protagonist "leo">><<plano "noite">>
+<small>Capítulo 01 &nbsp; / &nbsp; Apartamento 304</small>
+<h1>Até <em>amanhã</em></h1>
+<p>Você e Ryan dividem o aluguel, a louça e um videogame antigo. Hoje, pela primeira vez, o jogo vai continuar depois que vocês forem dormir.</p>
+[[Começar a história->Apartamento]]
+[[Ver a transformação->Prévia]]
+<<if !setup.apenasPrologo>>[[Outra história · Último turno->Início]]<</if>>
+
+:: Apartamento {"position":"200,1700"}
+<<plano "noite">>
+<small>Sexta-feira &nbsp; / &nbsp; 23h48</small>
+<h1>Só mais uma</h1>
+<p>Você enxágua o último prato. Na porta da geladeira, um bilhete na letra de Ryan. “Léo, se acabar o café, a culpa é sua.” Embaixo, na sua letra. “Você bebeu o pacote inteiro.”</p>
+<p>Seu amigo aparece com dois controles e aquele sorriso de quem já perdeu três seguidas.</p>
+<p>— Valendo a louça da semana?</p>
+<<link "Aceitar a aposta" "Corrida">><<set $aposta = true>><</link>>
+<<link "Jogar só pela revanche" "Corrida">><<set $aposta = false>><</link>>
+
+:: Corrida {"position":"350,1700"}
+<<plano "corrida">>
+<small>Sala &nbsp; / &nbsp; 00h12</small>
+<h1>Curva do viaduto</h1>
+<p>— <<if $aposta>>Fechado. E a panela do arroz conta, hein?<<else>>Sem aposta. Ainda tô pagando a da semana passada.<</if>></p>
+<p>Você afunda no sofá com o controle azul. Última volta. Na primeira curva, o botão do freio emperra.</p>
+<p>Faltam duzentos metros. Ryan fecha a passagem. Dá pra cortar pela obra, mas da última vez os dois foram parar no rio.</p>
+<<link "Arriscar o salto pela obra" "Boa noite">><<set $atalho = true>><</link>>
+<<link "Tentar ultrapassar na reta" "Boa noite">><<set $atalho = false>><</link>>
+
+:: Boa noite {"position":"500,1700"}
+<<plano "noite">>
+<small>Banheiro &nbsp; / &nbsp; 00h17</small>
+<h1>Até amanhã</h1>
+<p><<if $atalho>>Você salta por cima da betoneira e cai depois da linha de chegada. Ryan exige o replay. Você salva o vídeo com o nome “Chora, piloto”.<<else>>Ryan vence por dois centésimos. Ele salva o replay com o nome “Finalmente” e faz questão de soletrar cada letra.<</if>></p>
+<p>Ao desligar o console, você vê uma pergunta piscar na tela. <em>Trocar de piloto?</em> O televisor apaga antes que você consiga responder.</p>
+<p>Já no banheiro, você passa a mão na barba. Amanhã vai ter que comprar lâmina.</p>
+[[Escovar os dentes e ir dormir->Sono]]
+
+:: Sono {"position":"650,1700"}
+<<plano "sono">>
+<small>Quarto &nbsp; / &nbsp; De madrugada</small>
+<h1>O clique</h1>
+<p>Você adormece ouvindo a máquina de lavar do vizinho bater na parede. No meio da noite, um som curto invade o sonho.</p>
+<p>É o clique seco de um botão voltando ao lugar.</p>
+<p>Na sala vazia, o controle azul acende sozinho.</p>
+[[Acordar com o despertador->Despertar]]
+
+:: Despertar {"position":"800,1700"}
+<<acordar>><<plano "despertar">>
+<small>Sábado &nbsp; / &nbsp; 07h12</small>
+<h1>Um fio de cabelo</h1>
+<p>Algo prende sua cabeça ao travesseiro. Ao puxar o braço de baixo da nuca, você solta uma mecha de cabelo castanho. Ela cai sobre a sua boca.</p>
+<p>— Que diabos…</p>
+<p>Você fica imóvel. A voz de uma mulher saiu da sua garganta. A gola da camiseta escorrega pelo ombro. Ao se sentar na cama, você precisa se inclinar para apoiar os pés no chão.</p>
+[[Correr até o espelho->Transformação]]
+
+:: Transformação {"position":"950,1700"}
+<<plano "espelho">>
+<small>Banheiro &nbsp; / &nbsp; 07h13</small>
+<h1>Sou <em>eu?</em></h1>
+<p>Por um instante você ainda vê o homem de ontem. Então o queixo afina, a barba desaparece e o cabelo desce até os ombros.</p>
+<p>Você inclina a cabeça. A mulher no espelho acompanha. Fecha os olhos, conta até três e abre de novo.</p>
+<p>— Léo? — Ryan bate na porta. — Tá tudo bem aí?</p>
+<<link "“Ryan, sou eu. Preciso de ajuda.”" "Corredor">><<set $confiou = true>><</link>>
+<<link "Trancar a porta e conferir o celular" "Corredor">><<set $confiou = false>><</link>>
+
+:: Corredor {"position":"1100,1700"}
+<<plano "dia">>
+<small>Do outro lado &nbsp; / &nbsp; 07h16</small>
+<h1><<if $confiou>>A senha de casa<<else>>Rosto desconhecido<</if>></h1>
+<<if $confiou>>
+<p>Ryan recua quando você abre a porta. Antes que ele pergunte por Léo, você aponta para a cozinha.</p>
+<p>— O dinheiro do aluguel tá no pote de farinha. Você escondeu lá depois que a gente gastou metade do mês passado em pizza.</p>
+<p>Ele olha pra cozinha, olha pra você e se senta no chão do corredor.</p>
+<<else>>
+<p>O celular recusa seu rosto três vezes. Você digita o PIN e abre a foto de ontem. Lá está você, com a barba por fazer e Ryan roubando a última fatia de pizza.</p>
+<p>Você manda a foto pra ele. “Tô no banheiro. Por favor, não grita.” O telefone dele vibra do outro lado da porta.</p>
+<</if>>
+<p>— Se é você mesmo, como ficou a corrida?</p>
+[[Contar o que aconteceu na última curva->Cozinha]]
+
+:: Cozinha {"position":"1250,1700"}
+<<plano "dia">>
+<small>Cozinha &nbsp; / &nbsp; 07h24</small>
+<h1>Dois cafés</h1>
+<p>— <<if $atalho>>Pulei a betoneira. Procura “Chora, piloto”.<<else>>Ganhei três e perdi a última por dois centésimos. “Finalmente”, lembra?<</if>><<if $aposta>> E a louça da semana é <<if $atalho>>sua<<else>>minha<</if>>.<</if>></p>
+<p>Ryan respira fundo. <<if $confiou>>— Obrigado por me chamar. Vou ficar aqui com você.<<else>>— Da próxima vez, pode me chamar. Eu dou conta do susto.<</if>> Ele serve seu café sem açúcar, como sempre.</p>
+<p>— E como eu te chamo agora?</p>
+<p>— Léo. Pelo menos até eu terminar esse café.</p>
+[[Procurar o replay com Ryan->Registro]]
+[[Experimentar uma roupa antes->Vestir]]
+
+:: Vestir {"position":"1400,1700"}
+<<wear "shirt" "sage">><<plano "dia">>
+<small>Em casa &nbsp; / &nbsp; Primeira manhã</small>
+<h1>Um furo a mais</h1>
+<p>Você dobra a barra da calça duas vezes e aperta o cinto mais um furo. A camiseta verde que encolheu na lavagem finalmente serve.</p>
+<p>Na tela do celular, seu chefe pergunta se pode fazer uma chamada de vídeo. Ryan espera à porta com as duas canecas.</p>
+<<link "Responder por mensagem" "Manhã">><<set $trabalho = "mensagem">><</link>>
+<<link "Pedir a manhã de folga" "Manhã">><<set $trabalho = "folga">><</link>>
+
+:: Registro {"position":"1250,1850"}
+<<set $pista = true>><<plano "registro">>
+<small>Sala &nbsp; / &nbsp; Arquivo de corrida</small>
+<h1>O terceiro piloto</h1>
+<p>Depois de “<<if $atalho>>Chora, piloto<<else>>Finalmente<</if>>”, aparece outra gravação. Às 03h17, alguém ligou o jogo e dirigiu até a rua de vocês.</p>
+<p>O carro para diante do prédio. Na janela do terceiro andar, uma mulher de camiseta grafite olha para a rua.</p>
+<p>Ryan pausa a imagem. No banco do motorista, o seu rosto de ontem.</p>
+<<if $trabalho>>[[Voltar para o quarto->Manhã]]<<else>>[[Trocar de roupa antes de sair->Vestir]]<</if>>
+
+:: Manhã {"position":"1550,1700"}
+<<plano "dia">>
+<small>Dia 1 &nbsp; / &nbsp; Apartamento 304</small>
+<h1>Depois do café</h1>
+<p><<if $trabalho is "folga">>Seu chefe concordou em cobrir a sua ausência.<<else>>A resposta vem por escrito. “Tudo bem, deixa a câmera pra outro dia.”<</if>></p>
+<<if $pista>>
+<p>Ryan deixou uma chave em cima da mesa. Na etiqueta, o número do seu apartamento. A sua chave continua no bolso da calça.</p>
+<p>Na sala, alguém gira a maçaneta pelo lado de fora.</p>
+<small>Fim do capítulo 01</small><br>
+<<if !setup.apenasPrologo>>[[Explorar o apartamento->Quarto]]<</if>>
+[[Rever a transformação->Prévia]]
+[[Recomeçar a história->Até amanhã]]
+<<else>>
+<p>— Léo, vem ver isso. Tem uma corrida aqui que a gente não jogou.</p>
+[[Investigar a gravação->Registro]]
+<</if>>
+
+:: Prévia {"position":"950,1850"}
+<<plano "espelho">>
+<small>Até amanhã &nbsp; / &nbsp; Cena do espelho</small>
+<h1>A transformação</h1>
+<p>Arraste a linha do tempo para observar o rosto de Léo em cada etapa. Arraste o rosto para mudar o ângulo da câmera.</p>
+<<if $trabalho>>[[Voltar ao fim do capítulo->Manhã]]<<else>>[[Começar a história->Apartamento]][[Voltar ao início->Até amanhã]]<</if>>

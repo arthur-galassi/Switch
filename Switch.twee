@@ -6,13 +6,14 @@ Switch
  "ifid": "4F33548F-BB67-4669-9D24-2A98457AA195",
  "format": "SugarCube",
  "format-version": "2.30.0",
- "start": "Início"
+ "start": "Até amanhã"
 }
 
 :: StoryInit
 <<protagonist "ana">>
 
 :: Início {"position":"450,25"}
+<<set $apto = false>>
 <section class="intro">
 <small>Linha 04 &nbsp; / &nbsp; Ficção interativa</small>
 <h1>Último<br><em>turno</em></h1>
@@ -24,22 +25,28 @@ Switch
 :: Quarto {"position":"450,325"}
 <<scene "bedroom">><<render "room">>
 <small>Dia $day &nbsp; / &nbsp; Em casa</small>
+<<if $apto>>
+<h1>O dia seguinte</h1>
+<p>Ryan confere o corredor pelo olho mágico. Ninguém. A segunda chave continua sobre a mesa.</p>
+<p>Você confere o reflexo na janela antes de pegar a carteira. A foto no documento ainda é a de ontem.</p>
+<<else>>
 <h1>Antes do plantão</h1>
 <p>Você pega o crachá de $character.name na cômoda. No verso, uma foto do seu pai de uniforme, ao lado da velha locomotiva verde.</p>
 <p>Ainda dá tempo de sair antes de pegar o turno da noite.</p>
+<</if>>
 <div class="grid">
 [[Olhar no espelho->Espelho]][[Abrir o armário->Armário]]
 [[Ir ao salão->Salão]][[Ir à academia->Academia]]
 [[Passar no café->Café]][[Dormir até amanhã->Descanso]]
 [[Visitar a clínica->Clínica]][[Ver de corpo inteiro->Corpo]]
 </div>
-[[Assumir o plantão->Plantão]]
+<<if $apto>>[[Rever a transformação->Prévia]]<<else>>[[Assumir o plantão->Plantão]]<</if>>
 
 :: Espelho {"position":"25,150"}
 <<scene "bedroom_mirror">><<animation "look_mirror">><<showCharacter>><<render "mirror">>
 <small>Em casa &nbsp; / &nbsp; Espelho</small>
 <h1>Seu reflexo</h1>
-<p><<reflection>>. Você vira o rosto de um lado para o outro. Por um instante, enxerga o sorriso do seu pai.</p>
+<p><<reflection>>. Você vira o rosto de um lado para o outro. <<if $apto>>O susto passa um pouco mais depressa desta vez.<<else>>Por um instante, enxerga o sorriso do seu pai.<</if>></p>
 [[Observar de perto->Detalhe]]
 [[Ver de corpo inteiro->Corpo]]
 [[Voltar ao quarto->Quarto]]
@@ -47,15 +54,15 @@ Switch
 :: Detalhe {"position":"25,25"}
 <<scene "bedroom_mirror">><<camera "portrait">><<animation "smile">><<render "detail">>
 <small>Espelho &nbsp; / &nbsp; Detalhe</small>
-<h1>Traços de família</h1>
-<p>Até a maneira de fechar os olhos na hora de sorrir é igual.</p>
+<h1><<if $apto>>Meu sorriso<<else>>Traços de família<</if>></h1>
+<p><<if $apto>>Você reconhece o jeito de apertar os olhos antes de sorrir.<<else>>Até a maneira de fechar os olhos na hora de sorrir é igual.<</if>></p>
 [[Voltar ao quarto->Quarto]]
 
 :: Salão {"position":"875,325"}
 <<scene "salon">><<animation "sit_down">><<render "salon">>
 <small>Rua do Trilho &nbsp; / &nbsp; Salão</small>
 <h1>Um novo corte</h1>
-<p>Rosa abre a gaveta de tintas. “Seu pai só vinha aqui antes de uma grande viagem. E você, vai pra onde?”</p>
+<p>Rosa abre a gaveta de tintas. <<if $apto>>“Primeira vez por aqui?” Você quase responde que vem todo mês.<<else>>“Seu pai só vinha aqui antes de uma grande viagem. E você, vai pra onde?”<</if>></p>
 [[Pedir um loiro dourado->Loiro]]
 [[Tingir de preto->Preto]]
 [[Escolher um ruivo acobreado->Ruivo]]
@@ -81,7 +88,7 @@ Switch
 <<scene "salon">><<pose "sitting">><<animation "touch_hair">><<expression "happy">><<render "finish">>
 <small>Salão &nbsp; / &nbsp; Pronto</small>
 <h1>O toque final</h1>
-<p><<reflection>>. Rosa solta a capa e passa o espelho. “Pra viagem dar sorte.”</p>
+<p><<reflection>>. Rosa solta a capa e passa o espelho. <<if $apto>>“Que tal?”<<else>>“Pra viagem dar sorte.”<</if>></p>
 [[Voltar ao quarto->Quarto]]
 
 :: Armário {"position":"25,325"}
@@ -205,7 +212,7 @@ Switch
 <<scene "bedroom_mirror">><<camera "full_body">><<pose "side">><<render "profile">>
 <small>Em casa &nbsp; / &nbsp; Após a recuperação</small>
 <h1>De volta à rotina</h1>
-<p>Depois de um período longe dos plantões, você experimenta a roupa de sempre. O volume dos <<if $character.lastProcedure.area is "bust">>seios<<else>>glúteos<</if>> <<if $character.lastProcedure.change is "increase">>aumentou<<else>>diminuiu<</if>>. O caimento mudou.</p>
+<p>Depois de um período longe do trabalho, você experimenta a roupa de sempre. O volume dos <<if $character.lastProcedure.area is "bust">>seios<<else>>glúteos<</if>> <<if $character.lastProcedure.change is "increase">>aumentou<<else>>diminuiu<</if>>. O caimento mudou.</p>
 [[Ver de frente->Corpo]]
 [[Ver de costas->Costas]]
 [[Experimentar outra roupa->Armário]]
@@ -248,7 +255,7 @@ Switch
 <<scene "bedroom">><<animation "sleep">>
 <small>Dia $day &nbsp; / &nbsp; Amanhecer</small>
 <h1>Outra manhã</h1>
-<p>Você troca o plantão com um colega e dorme até o sol entrar pelas frestas. No sonho, o trem passa duas vezes.</p>
+<p><<if $apto>>Você acorda com o cheiro do café de Ryan. A voz que sai quando você dá bom-dia ainda é a de ontem. A transformação durou mais uma noite.<<else>>Você troca o plantão com um colega e dorme até o sol entrar pelas frestas. No sonho, o trem passa duas vezes.<</if>></p>
 [[Levantar->Quarto]]
 
 :: Plantão {"position":"350,990"}

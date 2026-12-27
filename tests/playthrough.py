@@ -60,7 +60,36 @@ def play(page, url):
 
     # Depois do HTML, nenhuma cena precisa de rede.
     page.context.set_offline(True)
-    go("Léo")
+    def choose(label, passage):
+        page.locator(".passage").get_by_text(label, exact=True).click()
+        page.wait_for_function("name => SugarCube.State.passage === name", arg=passage)
+        check()
+
+    go("Apartamento")
+    original_leo = character()
+    assert original_leo["id"] == "leo"
+    choose("Aceitar a aposta", "Corrida")
+    choose("Arriscar o salto pela obra", "Boa noite")
+    go("Sono", "Despertar")
+    assert character()["id"] == "ana"
+    assert character()["name"] == original_leo["name"] == "Léo"
+    assert character()["age"] == original_leo["age"]
+    assert page.evaluate("SugarCube.Engine.backward()")
+    assert character() == original_leo
+    go("Despertar", "Transformação")
+    mirror = page.frame_locator(".chapter-shot iframe")
+    mirror.locator("#play:enabled").wait_for()
+    mirror.locator("#progress").fill("3000")
+    assert mirror.locator("#timer").inner_text() == "3,0 s"
+    choose("Trancar a porta e conferir o celular", "Corredor")
+    go("Cozinha")
+    dialogue = page.locator(".passage").inner_text()
+    assert "Chora, piloto" in dialogue and "louça da semana é sua" in dialogue
+    go("Registro", "Vestir")
+    choose("Pedir a manhã de folga", "Manhã")
+    go("Quarto")
+    assert character()["clothes"]["shirt"] == "sage"
+    go("Prévia", "Manhã", "Até amanhã", "Início", "Léo")
     portrait("leo", "brown", "room")
     page.locator("#previous").click()
     assert page.evaluate("SugarCube.State.passage") == "Início"
@@ -134,7 +163,7 @@ def play(page, url):
     page.context.set_offline(False)
     page.reload()
     page.context.set_offline(True)
-    go("Léo", "Espelho")
+    go("Início", "Léo", "Espelho")
     assert character()["id"] == "leo"
     previous = portrait("leo", "brown")
     assert previous != before

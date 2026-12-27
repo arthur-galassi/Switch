@@ -1,4 +1,17 @@
-# Switch · Último turno
+# Switch · Até amanhã
+
+**[Baixe o capítulo jogável](Ate-amanha.html)** pelo botão de download do GitHub e abra o HTML no Chrome ou Edge. O arquivo inclui o SugarCube 2.30, os modelos e as texturas. A história começa no apartamento de Léo e Ryan. O resultado da corrida, a aposta e a primeira reação de Léo mudam a conversa da manhã.
+
+A opção **Ver a transformação** abre diretamente o espelho. Arraste o rosto para mudar o ângulo e a linha do tempo para comparar os momentos. Com movimento reduzido, pressione **Ver transformação** para começar. Se o WebGL 2 falhar, o capítulo oferece os retratos do projeto para comparar antes e depois. Para gravar o vídeo com o navegador, abra a [cena 3D independente](Transformacao.html).
+
+## Arquivos e versões
+
+- [Ate-amanha.html](Ate-amanha.html) contém apenas a história do apartamento. Os salvamentos são separados dos de Último turno.
+- [Switch.html](Switch.html) mantém a edição anterior compilada. O código-fonte atualizado reúne as histórias. `npm run build` gera essa versão completa com `Prologo.twee` e `Switch.twee`.
+- `node tools/build-prologue.mjs` recria a edição independente a partir do roteiro e do motor já incluído em `Switch.html`. Execute na raiz do projeto com Node 24.
+- `node tools/repack-preview.mjs` atualiza os dados de `Transformacao.html` a partir das malhas e texturas do jogo. Recompile o capítulo após alterar a prévia.
+
+## Último turno
 
 Uma história em português para Twine e SugarCube 2. Ana ou Léo assumem o plantão na estação onde o pai desapareceu. Antes do turno, o que acontece no salão, em casa, no café e na academia muda as cenas seguintes. A cabine preserva as três saídas da primeira versão.
 
@@ -38,7 +51,7 @@ Consulte o [guia de pré-renderização](tools/RENDERS.md) para conhecer as opç
 
 ## Escrever cenas
 
-Edite [Switch.twee](Switch.twee) e compile novamente. Também é possível importar o HTML completo no Twine para trabalhar com as passagens. O JavaScript e o CSS nessa cópia estão compactados e contêm os recursos. Mantenha as mudanças de roteiro no arquivo Twee do repositório para que sobrevivam à próxima compilação.
+Edite [Prologo.twee](Prologo.twee) ou [Switch.twee](Switch.twee) e compile novamente. Também é possível importar o HTML completo no Twine para trabalhar com as passagens. O JavaScript e o CSS nessa cópia estão compactados e contêm os recursos. Mantenha as mudanças de roteiro no arquivo Twee do repositório para que sobrevivam à próxima compilação.
 
 O jogador escolhe ações da história. O autor decide quais efeitos cada ação produz. `$character` guarda o protagonista e a aparência, `$day` o dia e `$scene` a direção da cena. O histórico e os saves do SugarCube registram esses dados. A cena não guarda objetos Three.js no save.
 

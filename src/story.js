@@ -1,3 +1,4 @@
+import './prologue.js';
 import { character, direction, apply, hairColors, wardrobe } from './state.js';
 import { show, leave, capture } from './stage.js';
 import { genesisJob } from './renders.js';
