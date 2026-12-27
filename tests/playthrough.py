@@ -72,6 +72,34 @@ def play(page, url):
     go("Detalhe")
     assert portrait("ana", "brown") != before
     assert page.locator(".stage").get_attribute("data-camera") == "portrait"
+    go("Quarto", "Armário", "Blusa")
+    blouse = portrait("ana", "brown", "fashion")
+    go("Armário", "Minissaia", "Armário", "Cropped")
+    assert portrait("ana", "brown", "fashion") != blouse
+    assert character()["clothes"] == {"shirt":"crop", "pants":"mini", "shoes":"white"}
+    go("Quarto", "Clínica", "Redução mamária", "Clínica", "Aumento mamário")
+    assert character()["body"]["bust"] == 50
+    original = portrait("ana", "brown", None)
+    go("Recuperação")
+    assert character()["body"]["bust"] == 75
+    assert portrait("ana", "brown", None) != original
+    assert page.evaluate("SugarCube.Engine.backward()")
+    assert character()["body"]["bust"] == 50
+    assert page.evaluate("SugarCube.Engine.forward()")
+    assert character()["body"]["bust"] == 75
+    go("Quarto", "Clínica", "Redução de glúteos", "Recuperação")
+    changed = character()
+    job = page.evaluate("SugarCube.setup.genesisJob()")
+    assert job["actor"] == "ana" and job["camera"] == "profile"
+    assert job["clothes"] == changed["clothes"] and job["body"] == changed["body"]
+    assert changed["body"]["glutes"] == 25 and changed["body"]["bust"] == 75
+    assert page.evaluate("SugarCube.Save.slots.save(1)")
+    go("Costas", "Corpo", "Armário", "Básico")
+    assert page.evaluate("SugarCube.Save.slots.load(1)")
+    assert character() == changed
+    go("Quarto", "Clínica", "Aumento de glúteos", "Recuperação",
+       "Quarto", "Clínica", "Redução mamária", "Recuperação", "Armário", "Básico")
+    assert character()["body"]["glutes"] == character()["body"]["bust"] == 50
     go("Quarto", "Salão", "Loiro")
     portrait("ana", "blonde", "salon")
     assert character()["hair"]["color"] == "blonde"

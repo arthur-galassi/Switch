@@ -59,6 +59,13 @@ function shirt({male,pos,uv,prim,id}) {
     const weave=sin(i*2.87+Math.floor(i/W)*1.24)*3+slub;
     const ambient=1-.20*pit-.10*gauss((v-.447)/.037)*gauss(u/.085);
     tone[i]=byte(((ink?89:231)+weave+min(h*7,20))*ambient);
+    if(id==='shirt_blouse' && pz>.06) {
+      const seam=gauss((a-.013)/.0018);
+      const dy=(v+.025)% .065-.0325;
+      const button=gauss((u*u+dy*dy)/.000043);
+      tone[i]=byte(tone[i]-65*seam-130*button);
+      h+=.9*seam+3*button;
+    }
     relief[i]=h+weave*.018;
     filled[i]=1;
     if (a < .076 && v > .39) neck[i] = 1;

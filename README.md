@@ -10,6 +10,18 @@ O quarto, o salão e o espelho usam imagens preparadas para cada protagonista e 
 | --- | --- | --- |
 | ![Ana no espelho](docs/ana.png) | ![Léo no espelho](docs/leo.png) | ![Ana loira](docs/ana-dyed.png) |
 
+## Clínica e armário
+
+Em **Visitar a clínica**, escolha o procedimento e confirme em **Agendar a cirurgia**. É possível desistir na consulta. Cada intervenção altera só o volume escolhido. Confira o resultado de frente, de perfil e de costas em **Ver de corpo inteiro**. O botão **Voltar** também desfaz uma cirurgia.
+
+Em **Abrir o armário**, combine blusa ou cropped com jeans ou minissaia. **Roupa inicial** restaura as três peças e preserva a aparência e os procedimentos.
+
+| Ana no provador | Léo no provador |
+| --- | --- |
+| ![Ana com cropped e minissaia](docs/ana-look.jpg) | ![Léo com cropped e minissaia](docs/leo-look.jpg) |
+
+O jogo usa fotos geradas por IA e modelos articulados MakeHuman. A [integração com Genesis 9](tools/RENDERS.md#integração-com-genesis-9) aceita quadros e vídeos finalizados. Esta versão não inclui renders da Daz. Os ângulos e volumes sem fotos usam a cena 3D.
+
 ## Jogar
 
 Baixe o arquivo **Switch.html** pelo botão de download do GitHub e abra-o em um navegador atual com WebGL 2 e WebP. O HTML inclui código, fontes, modelos e cenários. Se o navegador bloquear recursos ou salvamentos de arquivos locais, use `python -m http.server 8000 --bind 127.0.0.1` na pasta do jogo e abra [Switch](http://127.0.0.1:8000/Switch.html).
@@ -55,7 +67,7 @@ Use `<<scene>>` antes das instruções de direção. Ela exibe o protagonista e 
 | --- | --- |
 | `<<protagonist "ana">>` | Inicia uma nova ficha para `ana` ou `leo` |
 | `<<scene "salon">>` | `bedroom`, `bedroom_mirror`, `salon`, `gym`, `cafe`, `cabin`, `platform` |
-| `<<render "mirror">>` | Seleciona uma imagem ou vídeo depois da direção de cena. Aceita `room`, `mirror`, `detail`, `salon`, `finish` e `recorder`. |
+| `<<render "mirror">>` | Seleciona uma imagem ou vídeo depois da direção de cena. Aceita `room`, `mirror`, `detail`, `salon`, `finish`, `fitting`, `profile`, `rear` e `recorder`. |
 | `<<camera "full_body">>` | `full_body`, `mirror`, `portrait`. Os dois últimos são planos de uma pessoa em pé. |
 | `<<pose "sitting">>` | `standing`, `sitting`, `walking`, `arms_crossed`, `hands_hips`, `lying_down`, `back`, `side`, `leaning` |
 | `<<animation "walk">>` | `idle`, `walk`, `sit_down`, `stand_up`, `look_mirror`, `touch_hair`, `cross_arms`, `smile`, `sleep`, `workout` |
@@ -65,10 +77,12 @@ Use `<<scene>>` antes das instruções de direção. Ela exibe o protagonista e 
 | `<<changeHairLength 1>>` | Incremento ou redução na escala 0–100. A partir de 50, usa a malha comprida. |
 | `<<setEyeColor "green">>` | `green`, `brown`, `blue`, `gray` |
 | `<<setMakeup "rose">>` | `natural`, `rose` |
-| `<<wear "shirt" "stripe">>` | `sage`, `blue`, `charcoal`, `stripe` |
-| `<<wear "pants" "cargo">>` | `jeans`, `black`, `cargo` |
+| `<<wear "shirt" "stripe">>` | `sage`, `blue`, `charcoal`, `stripe`, `blouse`, `crop` |
+| `<<wear "pants" "cargo">>` | `jeans`, `black`, `cargo`, `mini` |
 | `<<wear "shoes" "brown">>` | `white`, `brown`, `black` |
 | `<<setBody "height" 168>>` | Define um valor absoluto. Altura em cm, de 135 a 210. |
+| `<<surgery "bust" "increase">>` | Use `bust` ou `glutes` e `increase` ou `reduce`. Cada passo soma ou subtrai 25, limitado à escala 0–100. |
+| `<<outfit>>` | Descreve as peças atuais. |
 | `<<changeBody "muscle" 6>>` | Soma ou subtrai do valor atual. As medidas abaixo vão de 0 a 100, com 50 como base. |
 
 As duas macros de corpo aceitam `height`, `weight` (volume, em escala relativa), `muscle`, `bust`, `waist`, `hips`, `glutes`, `thighs` e `shoulders`. Por exemplo, `<<changeBody "waist" -3>>` e `<<setBody "hips" 65>>`. Os valores do roteiro são ilustrativos e não simulam fisiologia. Verifique a aparência ao combinar várias mudanças extremas, sobretudo nas roupas, nos cabelos e nas mãos. Prefira uma ação de corpo inteiro por vez.

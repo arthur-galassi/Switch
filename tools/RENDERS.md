@@ -42,7 +42,9 @@ Use `<<render>>` depois da direção. Uma nova cena, pose, câmera, animação o
 | `salon` e `finish` | `ana-salon.webp` ou `leo-salon.webp` | Cadeira e detalhe do cabelo |
 | `recorder` | `recorder.webm` e `recorder.webp` | Gravador na cabine, independente do protagonista |
 
-As seis folhas quadradas contêm quatro fotos cada, com grade 2 × 2. Em cima ficam castanho e loiro. Embaixo ficam ruivo e preto. O recorte descarta três pixels das bordas. As fotos cobrem a roupa, o cabelo, a maquiagem e as medidas iniciais que aparecem no plano. Há pequenas diferenças de rosto e de cenário entre as imagens geradas.
+As seis folhas de variações de cabelo contêm quatro fotos cada, com grade 2 × 2. Em cima ficam castanho e loiro. Embaixo ficam ruivo e preto. O recorte descarta três pixels das bordas. As fotos cobrem a roupa, o cabelo, a maquiagem e as medidas iniciais que aparecem no plano. Há pequenas diferenças de rosto e de cenário entre as imagens geradas.
+
+As duas folhas adicionais `ana-fashion.webp` e `leo-fashion.webp` servem aos planos `room` e `fitting`. A coluna esquerda contém a blusa e a direita contém o cropped. As linhas correspondem ao jeans e à minissaia. Os planos `profile` e `rear` usam o modelo 3D até receberem renders próprios.
 
 Para substituir as imagens mantendo o mesmo esquema, troque os arquivos e rode `npm run build`. Para criar planos, registre o nome em `directions.render`, a seleção em [renders.js](../src/renders.js) e os arquivos em [media.js](../src/media.js). Para um clipe, associe o vídeo à sua imagem de espera e faça os dois terem a mesma proporção. Vídeos longos aumentam o tamanho do HTML incorporado.
 
@@ -56,3 +58,32 @@ ffmpeg -framerate 24 -start_number 1 -i /tmp/switch-recorder/take-%04d.png -vf "
 ffmpeg -i assets/renders/recorder.webm -frames:v 1 -quality 95 -y assets/renders/recorder.webp
 npm run build
 ```
+
+## Integração com Genesis 9
+
+A integração usa arquivos finalizados. O jogo roda sem o Daz Studio. O gerador de fila escreve uma lista de trabalhos em JSON e a compilação incorpora os arquivos encontrados. É preciso produzir as cenas no Daz Studio separadamente. O protótipo usa as imagens e os GLBs do projeto até a entrega desses renders.
+
+### Produzir um plano
+
+1. Crie uma cena mestre no Daz Studio para cada protagonista adulto. Os perfis sugeridos para começar são Laura e Matt do Genesis 9 Starter Essentials. Configure rosto, cabelo, olhos, roupas, iluminação e câmera. Guarde as cenas originais fora do Git.
+2. Abra uma cena no jogo e execute `SugarCube.setup.genesisJob()` no console. A função devolve os parâmetros exatos da partida e o nome de saída, ou `null` quando o plano não pede um render de personagem. No Chromium, use `copy(JSON.stringify(SugarCube.setup.genesisJob(), null, 2))` para copiar.
+3. Aplique as proporções, o figurino e a pose indicados pelo plano. `profile` é de lado, `rear` é de costas e `fitting` é de frente. As metas de `dials` para Genesis 9 Body Shapes são relativas à base. Calibre os limites em cada figura. Se o controle de glúteos não aceitar valores negativos, use um preset de redução próprio. Confira se as peças acompanham as deformações.
+4. Renderize um quadro quadrado completo, sem moldura e sem espelhar. Salve com o nome de `file` em `assets/genesis9/`. Aceitam-se PNG ou WebP. Um WebM opcional de mesmo nome usa a imagem como cartaz. Use apenas um formato de imagem por chave.
+5. Execute `npm run build`. Para usar outra pasta, defina a variável de ambiente `SWITCH_G9` na compilação e na geração da fila. A pasta padrão é ignorada pelo Git, mas o HTML gerado contém os quadros e vídeos. Distribua apenas materiais licenciados para esse fim.
+
+O arquivo exato tem prioridade sobre as fotos e sobre a cena em 3D. O compilador rejeita chaves inválidas, imagens duplicadas e clipes sem cartaz. Se uma foto incorporada não puder ser decodificada, o jogo tenta abrir a cena 3D. A ferramenta não baixa modelos e não altera a biblioteca do Daz.
+
+### Gerar uma fila
+
+```sh
+npm run --silent genesis9 -- starter > fila.json
+```
+
+| Lote | Conteúdo com a pasta vazia |
+| --- | --- |
+| `starter` | 16 imagens, oito planos iniciais por protagonista |
+| `body` | 200 imagens, cinco valores por região e quatro planos de corpo inteiro |
+| `fashion` | 48 imagens, três partes de cima e duas de baixo nos quatro planos |
+| `all` | 1.200 imagens ao combinar os lotes de corpo e roupa |
+
+A fila pula chaves já entregues. Esses lotes usam cabelo, olhos e calçados iniciais. Para outras tinturas, roupas, poses ou medidas intermediárias após treino, prefira pedir o quadro específico no console. Evite incluir milhares de fotos no mesmo HTML.

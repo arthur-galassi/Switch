@@ -1,3 +1,4 @@
+import { genesisPlugin } from './genesis9.mjs';
 import { build } from 'esbuild';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -8,6 +9,7 @@ const temp = mkdtempSync(join(tmpdir(), 'switch-'));
 try {
   // Tweego incorpora tudo no HTML, inclusive os GLBs e o motor do jogo.
   await build({
+    plugins:[genesisPlugin(process.env.SWITCH_G9 || 'assets/genesis9')],
     entryPoints: ['src/story.js', 'src/style.css'], outdir: temp, bundle: true,
     loader: {'.webp':'dataurl','.webm':'dataurl','.png':'dataurl','.glb':'binary','.woff2':'dataurl'},
     minify: true, target: 'es2022', legalComments: 'inline'

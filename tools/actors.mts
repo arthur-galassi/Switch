@@ -36,15 +36,16 @@ async function bodies(actor, config) {
     shoulders: t => ({ detail: { shoulders: t * .35 } }),
   };
   const shape = async delta => {
-    await actor.setConfig({...config, ...delta, detail:{...config.detail,
+    await actor.setConfig({...config, ...delta, clothes:[...config.clothes,'dress_knee01'], detail:{...config.detail,
       waist:0, hips:0, shoulders:0, chest:0, buttocks:0, ...delta.detail}});
-    return [actor.body, actor.group.children.find(c=>c.name.includes('casualsuit'))]
+    return [actor.body, actor.group.children.find(c=>c.name.includes('casualsuit')),
+      actor.group.children.find(c=>c.name.includes('dress_knee01'))]
       .map(m => m.geometry.attributes.position.array.slice());
   };
   const base = await shape({});
   const [neck, hip, knee] = ['Neck','Hips','LeftLeg'].map(k =>
     actor.bones.find(b=>b.name.endsWith(k)).getWorldPosition(new Vector3()).y);
-  const shapes = [{},{}];
+  const shapes = [{},{},{}];
   for (const [name, fn] of Object.entries(forms)) {
     const lo = await shape(fn(-1)), hi = await shape(fn(1));
     base.forEach((p,j) => {
@@ -52,7 +53,19 @@ async function bodies(actor, config) {
         const y = p[i-i%3+1];
         // Avoid stretching the limb lengths of the fixed skeleton.
         const factor = clamp((neck+.02-y)/.10) * clamp((y-.16)/.2);
-        const d = (hi[j][i] - lo[j][i]) * .5 * factor;
+        let d = (hi[j][i] - lo[j][i]) * .5 * factor;
+        // Local projection, shared by adjacent garments. The stock glute
+        // morph has very little depth, as does cup size on the masculine rig.
+        const x = p[i-i%3], z = p[i-i%3+2];
+        if (name === 'glutes' && i%3 === 2) {
+          const t = (y-hip*.925)/.115;
+          d -= .044*Math.exp(-t*t)*clamp((.015-z)/.075)*clamp((.25-Math.abs(x))/.12);
+        }
+        if (name === 'bust' && i%3 === 2) {
+          const t = (y-(config.gender ? 1.27 : 1.15))/.084;
+          const lateral = (Math.abs(x)-.075)/.082;
+          d += (config.gender ? .042 : .027)*Math.exp(-t*t-lateral*lateral)*clamp((z-.06)/.06);
+        }
         return Math.abs(d) < .00015 ? 0 : d;
       });
     });
@@ -66,6 +79,7 @@ async function bodies(actor, config) {
   });
   shapes[1].thighs = thigh;
   await shape({});
+  await actor.setConfig(config);
   return shapes;
 }
 
@@ -123,7 +137,7 @@ async function build(male) {
     eyebrowColor: '#482619', eyelashes:'eyelashes01',
     clothes:[male?'male_casualsuit04':'female_casualsuit01','shoes05'] };
   const actor = new HumanAvatar(pkg);
-  const [body, suit] = await bodies(actor, config);
+  const [body, suit, skirt] = await bodies(actor, config);
   const doc = new Document();
   doc.createExtension(EXTTextureWebP).setRequired(true);
   const buf = doc.createBuffer(), scene = doc.createScene(name);
@@ -143,8 +157,8 @@ async function build(male) {
 
   async function add(mesh, forcedName) {
     const geo=mesh.geometry, attrs=geo.attributes, mat=mesh.material;
-    const shapes=mesh.name.includes('casualsuit') ? suit : mesh.name==='body' ? body : {};
-    if(mesh.morphTargetDictionary) {
+    const shapes=forcedName==='skirt' ? skirt : mesh.name.includes('casualsuit') ? suit : mesh.name==='body' ? body : {};
+    if(mesh.morphTargetDictionary && !forcedName) {
       for(const name of expressions) {
         const delta = geo.morphAttributes.position[mesh.morphTargetDictionary[name]].array;
         if(delta.some(x=>x!==0)) shapes[name]=delta;
@@ -159,9 +173,23 @@ async function build(male) {
     const parts = groups(mesh,male,forcedName);
     if(parts.has('shirt')) {
       parts.set('shirt_print',parts.get('shirt'));
+      parts.set('shirt_blouse',parts.get('shirt'));
+      parts.set('shirt_crop',parts.get('shirt'));
       parts.set('pants_cargo',parts.get('pants'));
+      parts.set('tights',parts.get('pants'));
     }
-    for(const [id, indices] of parts) {
+    for(const [id, faces] of parts) {
+      let indices = faces;
+      if (id === 'skirt' || id === 'midriff') {
+        const [low,high] = id==='skirt' ? (male?[.674,1.05]:[.594,.95]) :
+                                            (male?[.91,1.16]:[.83,1.055]);
+        indices = [];
+        for (let i=0;i<faces.length;i+=3) {
+          const tri = faces.slice(i,i+3);
+          if (tri.every(k=>attrs.position.getY(k)>=low && attrs.position.getY(k)<=high &&
+            (id==='skirt'||Math.abs(attrs.position.getX(k))<.2))) indices.push(...tri);
+        }
+      }
       const ids = Array.from(new Set(indices)), remap = new Map(ids.map((i,j)=>[i,j]));
       const packed = (data,n,Type=Float32Array) => {
         const array=new Type(ids.length*n);
@@ -169,6 +197,37 @@ async function build(male) {
         return array;
       };
       const pos=packed(attrs.position.array,3);
+      if (id === 'midriff') {
+        // Hide the overlap behind the belt and the shortened shirt.
+        for(let i=0;i<pos.length;i+=3) {
+          const y=pos[i+1]-(male ? .09 : 0);
+          const overlap=clamp(Math.max(.91-y,y-.954)/.035);
+          const scale=1-.14*overlap;
+          pos[i]*=scale;
+          const center=male ? .03 : .062;
+          pos[i+2]=center+(pos[i+2]-center)*scale;
+        }
+      }
+      if (id === 'shirt_crop') {
+        // Shorten the existing hem without removing the ribbed edge.
+        const start=male ? .94 : .86, stop=male ? 1.205 : 1.086;
+        for(let i=0;i<pos.length;i+=3) {
+          const f=clamp((stop-pos[i+1])/(stop-start));
+          pos[i+1]+=.135*f;
+          pos[i]*=1-.135*f;
+          pos[i+2]+=((male ? .026 : .065)-pos[i+2])*(male ? .135 : .09)*f;
+        }
+      }
+      if (id === 'skirt') {
+        for(let i=0;i<pos.length;i+=3) {
+          const y=pos[i+1]=Math.max(male ? .696 : .616,Math.min(male ? 1.026 : .926,pos[i+1]));
+          const flare=clamp(((male?1.024:.93)-y-.035)/.25);
+          const phi=Math.atan2(pos[i],pos[i+2]-.035);
+          const scale=1.065+flare*.045*Math.cos(phi*22);
+          pos[i]*=scale;
+          pos[i+2]=.035+(pos[i+2]-.035)*scale;
+        }
+      }
       const prim=doc.createPrimitive()
         .setIndices(attr('SCALAR',Uint16Array.from(indices,i=>remap.get(i))))
         .setAttribute('POSITION',attr('VEC3',pos))
@@ -190,7 +249,15 @@ async function build(male) {
       else if(mat.transparent) material.setAlphaMode('BLEND');
       if(id==='eyebrows') material.setBaseColorFactor([...mat.color.toArray(),1]);
       const uv=packed(attrs.uv.array,2);
-      let data=readFileSync(mat.map.name);
+      let data;
+      if (id === 'skirt' || id === 'tights') {
+        material.setBaseColorFactor(id==='tights'?[.032,.024,.029,1]:[.027,.023,.032,1]);
+        material.setRoughnessFactor(.86);
+        prim.setMaterial(material);
+        scene.addChild(doc.createNode(id).setSkin(skin).setMesh(piece));
+        continue;
+      }
+      data=readFileSync(mat.map.name);
       if (/^(shirt|pants|shoes)/.test(id)) {
         data=await textiles({id,male,pos,uv,prim,material,doc,path:mat.map.name});
       } else if(id.startsWith('hair')) {
@@ -211,6 +278,10 @@ async function build(male) {
   await actor.setConfig({...config,hair:male?'culturalibre_hair_01':'toigo_blunt_bob',clothes:[config.clothes[0],'shoes03']});
   await add(actor.group.children.find(m=>m.name.startsWith('hair')),male?'hair_long':'hair_short');
   await add(actor.group.children.find(m=>m.name.includes('shoes03')),'shoes_boot');
+  await actor.setConfig({...config,clothes:['shoes05']});
+  await add(actor.body,'midriff');
+  await actor.setConfig({...config,clothes:['dress_knee01','shoes05']});
+  await add(actor.group.children.find(m=>m.name.includes('dress_knee01')),'skirt');
   await doc.transform(dedup(),sparse({ratio:.50}));
   const io=new NodeIO().registerExtensions([EXTTextureWebP]);
   await io.write(join(destination,name+'.glb'),doc);

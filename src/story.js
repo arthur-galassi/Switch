@@ -1,11 +1,13 @@
-import { character, direction, apply, hairColors } from './state.js';
+import { character, direction, apply, hairColors, wardrobe } from './state.js';
 import { show, leave, capture } from './stage.js';
+import { genesisJob } from './renders.js';
 
 Config.passages.nobr = true;
 Config.saves.slots = 6;
 Config.history.maxStates = 60;
 UIBar.destroy();
 setup.captureScene = capture;
+setup.genesisJob = () => genesisJob(State.variables.character,State.variables.scene);
 
 Object.assign(l10nStrings, {
   savesTitle:'Partidas', savesEmptySlot:'Espaço livre', savesLabelSlot:'Espaço',
@@ -44,6 +46,12 @@ Macro.add('reflection', {handler() {
   this.output.append('Cabelo ' + hairColors[c.hair.color][1] + (c.hair.style === 'long' ? ' comprido' : ' curto'));
 }});
 
+Macro.add('outfit', {handler() {
+  const clothes = State.variables.character.clothes;
+  const [top,bottom,shoes] = Object.keys(wardrobe).map(k => wardrobe[k][clothes[k]][2]);
+  this.output.append(top + ', ' + bottom + ' e ' + shoes);
+}});
+
 let visible, host, refreshQueued;
 function refresh() {
   const v = State.variables;
@@ -51,7 +59,7 @@ function refresh() {
 }
 
 for (const action of ['scene','render','camera','pose','animation','expression','showCharacter',
-  'setHairColor','setEyeColor','setMakeup','setHairStyle','changeHairLength','wear','changeBody','setBody']) {
+  'setHairColor','setEyeColor','setMakeup','setHairStyle','changeHairLength','wear','changeBody','setBody','surgery']) {
   Macro.add(action, {handler() {
     const v = State.variables;
     try {

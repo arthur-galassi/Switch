@@ -31,6 +31,7 @@ Switch
 [[Olhar no espelho->Espelho]][[Abrir o armário->Armário]]
 [[Ir ao salão->Salão]][[Ir à academia->Academia]]
 [[Passar no café->Café]][[Dormir até amanhã->Descanso]]
+[[Visitar a clínica->Clínica]][[Ver de corpo inteiro->Corpo]]
 </div>
 [[Assumir o plantão->Plantão]]
 
@@ -40,6 +41,7 @@ Switch
 <h1>Seu reflexo</h1>
 <p><<reflection>>. Você vira o rosto de um lado para o outro. Por um instante, enxerga o sorriso do seu pai.</p>
 [[Observar de perto->Detalhe]]
+[[Ver de corpo inteiro->Corpo]]
 [[Voltar ao quarto->Quarto]]
 
 :: Detalhe {"position":"25,25"}
@@ -83,16 +85,34 @@ Switch
 [[Voltar ao quarto->Quarto]]
 
 :: Armário {"position":"25,325"}
-<<scene "bedroom">><<pose "hands_hips">>
+<<scene "bedroom">><<pose "hands_hips">><<render "fitting">>
 <small>Em casa &nbsp; / &nbsp; Armário</small>
 <h1>O que vestir?</h1>
-<p>No fundo da gaveta, a velha camiseta listrada que vocês usavam nas viagens de trem.</p>
-[[Vestir a camiseta azul->Azul]]
-[[Usar o conjunto de viagem->Viagem]]
-[[Pôr a roupa de treino->Esporte]]
-[[Experimentar lentes e maquiagem->Festa]]
-[[Tirar lentes e maquiagem->Natural]]
+<p>Você está usando <<outfit>>.</p>
+<div class="grid">
+[[Blusa marfim->Blusa]][[Cropped vinho->Cropped]]
+[[Minissaia preta->Minissaia]][[Calça jeans->Jeans]]
+[[Camiseta azul->Azul]][[Roupa inicial->Básico]]
+[[Conjunto de viagem->Viagem]][[Roupa de treino->Esporte]]
+[[Lentes e maquiagem->Festa]][[Retirar maquiagem e lentes->Natural]]
+</div>
 [[Voltar ao quarto->Quarto]]
+
+:: Blusa {"position":"25,775"}
+<<wear "shirt" "blouse">><<include "Provador">>
+
+:: Cropped {"position":"150,775"}
+<<wear "shirt" "crop">><<include "Provador">>
+
+:: Minissaia {"position":"25,900"}
+<<wear "pants" "mini">><<include "Provador">>
+
+:: Jeans {"position":"150,900"}
+<<wear "pants" "jeans">><<include "Provador">>
+
+:: Básico {"position":"150,625"}
+<<if $character.id is "ana">><<wear "shirt" "sage">><<else>><<wear "shirt" "charcoal">><</if>>
+<<wear "pants" "jeans">><<wear "shoes" "white">><<include "Provador">>
 
 :: Azul {"position":"25,475"}
 <<wear "shirt" "blue">><<include "Provador">>
@@ -111,11 +131,84 @@ Switch
 <<setMakeup "natural">><<include "Detalhe">>
 
 :: Provador {"position":"150,625"}
-<<scene "bedroom">><<pose "hands_hips">><<expression "happy">>
+<<scene "bedroom">><<pose "hands_hips">><<expression "happy">><<render "fitting">>
 <small>Em casa &nbsp; / &nbsp; Armário</small>
 <h1>Na medida</h1>
-<p>O tecido ainda tem o cheiro de lavanda das gavetas de madeira.</p>
+<p>Você veste <<outfit>>. O tecido ainda tem o cheiro de lavanda das gavetas de madeira.</p>
 [[Experimentar outra peça->Armário]]
+[[Ver de perfil->Perfil]]
+[[Voltar ao quarto->Quarto]]
+
+:: Corpo {"position":"725,650"}
+<<scene "bedroom_mirror">><<camera "full_body">><<render "fitting">>
+<small>Espelho &nbsp; / &nbsp; De frente</small>
+<h1>Corpo inteiro</h1>
+<p>Você dá dois passos para trás. Agora dá para ver a combinação toda.</p>
+<<include "Ângulos">>
+
+:: Perfil {"position":"850,650"}
+<<scene "bedroom_mirror">><<camera "full_body">><<pose "side">><<render "profile">>
+<small>Espelho &nbsp; / &nbsp; De lado</small>
+<h1>Seu perfil</h1>
+<<include "Ângulos">>
+
+:: Costas {"position":"975,650"}
+<<scene "bedroom_mirror">><<camera "full_body">><<pose "back">><<render "rear">>
+<small>Espelho &nbsp; / &nbsp; De costas</small>
+<h1>Outro ângulo</h1>
+<<include "Ângulos">>
+
+:: Ângulos {"position":"1100,650"}
+<p>Você está usando <<outfit>>.</p>
+<div class="grid">
+<<if passage() isnot "Corpo">>[[Ver de frente->Corpo]]<</if>>
+<<if passage() isnot "Perfil">>[[Ver de perfil->Perfil]]<</if>>
+<<if passage() isnot "Costas">>[[Ver de costas->Costas]]<</if>>
+[[Trocar de roupa->Armário]][[Voltar ao quarto->Quarto]]
+</div>
+
+:: Clínica {"position":"725,800"}
+<<scene "bedroom">><<render "room">>
+<small>Em casa &nbsp; / &nbsp; Clínica</small>
+<h1>A consulta</h1>
+<p>Chega uma mensagem da clínica de cirurgia plástica. Sua consulta está marcada para hoje. Qual mudança você quer discutir?</p>
+<div class="grid">
+<<if $character.body.bust lt 100>>[[Aumentar os seios->Aumento mamário]]<</if>>
+<<if $character.body.bust gt 0>>[[Reduzir os seios->Redução mamária]]<</if>>
+<<if $character.body.glutes lt 100>>[[Aumentar os glúteos->Aumento de glúteos]]<</if>>
+<<if $character.body.glutes gt 0>>[[Reduzir os glúteos->Redução de glúteos]]<</if>>
+</div>
+[[Voltar ao quarto->Quarto]]
+
+:: Aumento mamário {"position":"850,800"}
+<<set _area = "bust", _change = "increase">><<include "Consulta">>
+
+:: Redução mamária {"position":"975,800"}
+<<set _area = "bust", _change = "reduce">><<include "Consulta">>
+
+:: Aumento de glúteos {"position":"1100,800"}
+<<set _area = "glutes", _change = "increase">><<include "Consulta">>
+
+:: Redução de glúteos {"position":"1225,800"}
+<<set _area = "glutes", _change = "reduce">><<include "Consulta">>
+
+:: Consulta {"position":"725,950"}
+<<scene "bedroom_mirror">><<camera "full_body">><<pose "side">><<render "profile">>
+<small>Clínica &nbsp; / &nbsp; Decisão</small>
+<h1><<print passage()>></h1>
+<p>Depois da consulta, você volta para casa e olha no espelho. A equipe explicou os riscos e a recuperação. Você tem tempo para decidir.</p>
+<<capture _area _change>><<link "Agendar a cirurgia" "Recuperação">><<surgery _area _change>><</link>><</capture>>
+[[Repensar a escolha->Clínica]]
+[[Não fazer a cirurgia->Quarto]]
+
+:: Recuperação {"position":"850,950"}
+<<scene "bedroom_mirror">><<camera "full_body">><<pose "side">><<render "profile">>
+<small>Em casa &nbsp; / &nbsp; Após a recuperação</small>
+<h1>De volta à rotina</h1>
+<p>Depois de um período longe dos plantões, você experimenta a roupa de sempre. O volume dos <<if $character.lastProcedure.area is "bust">>seios<<else>>glúteos<</if>> <<if $character.lastProcedure.change is "increase">>aumentou<<else>>diminuiu<</if>>. O caimento mudou.</p>
+[[Ver de frente->Corpo]]
+[[Ver de costas->Costas]]
+[[Experimentar outra roupa->Armário]]
 [[Voltar ao quarto->Quarto]]
 
 :: Academia {"position":"275,625"}

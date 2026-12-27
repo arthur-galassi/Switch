@@ -1,6 +1,6 @@
 import { portrait } from './portrait.js';
 import { selectRender } from './renders.js';
-import { prepareMedia, captureMedia } from './media.js';
+import { prepareMedia, captureMedia, catalog } from './media.js';
 import { groom } from './hair.js';
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -36,6 +36,8 @@ function dress(root, c) {
     for (const [mesh] of Object.values(options)) root.getObjectByName(mesh).visible = mesh === style;
     tint(style, color);
   }
+  root.getObjectByName('midriff').visible = c.clothes.shirt === 'crop';
+  root.getObjectByName('tights').visible = c.clothes.pants === 'mini';
   for (const style of ['long','short']) {
     const name = 'hair_' + style;
     root.getObjectByName(name).visible = c.hair.style === style;
@@ -146,7 +148,7 @@ export async function show(host, character, shot) {
   host.setAttribute('aria-label', name + '. ' + describe(character));
   const status = host.querySelector('.status');
   host.dataset.camera = shot.camera;
-  const render = selectRender(character, shot);
+  const render = selectRender(character, shot, catalog);
   if (render) {
     try {
       const prepared = await prepareMedia(render);

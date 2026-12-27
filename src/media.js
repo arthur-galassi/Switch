@@ -4,10 +4,15 @@ import mirrorA from '../assets/renders/ana-mirror.webp';
 import mirrorL from '../assets/renders/leo-mirror.webp';
 import salonA from '../assets/renders/ana-salon.webp';
 import salonL from '../assets/renders/leo-salon.webp';
+import fashionA from '../assets/renders/ana-fashion.webp';
+import fashionL from '../assets/renders/leo-fashion.webp';
 import recorder from '../assets/renders/recorder.webp';
 import film from '../assets/renders/recorder.webm';
+import catalog from 'switch:genesis9';
+export { catalog };
 
 const sheets = {
+  'ana-fashion':fashionA, 'leo-fashion':fashionL,
   'ana-room':roomA, 'leo-room':roomL,
   'ana-mirror':mirrorA, 'leo-mirror':mirrorL,
   'ana-salon':salonA, 'leo-salon':salonL, recorder
@@ -16,7 +21,7 @@ const videos = { recorder:film };
 
 export async function prepareMedia(render) {
   const image = new Image();
-  image.src = sheets[render.sheet];
+  image.src = catalog[render.sheet]?.image ?? sheets[render.sheet];
   await image.decode();
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d');
@@ -45,7 +50,7 @@ export async function prepareMedia(render) {
     if (!video) {
       video = document.createElement('video');
       video.loop = video.muted = video.playsInline = true;
-      video.src = videos[render.video];
+      video.src = catalog[render.video]?.video ?? videos[render.video];
       video.setAttribute('aria-hidden','true');
     }
     const clip = video;
